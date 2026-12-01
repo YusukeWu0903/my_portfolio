@@ -19,7 +19,7 @@ export default async function OpenProjectPage({
           <h1 className="font-bold">{project.title}</h1>
           <a href="/" className="text-sm underline underline-offset-4">回作品集</a>
         </header>
-        <iframe src={project.link} title={project.title + ' 網頁試玩'} allow="autoplay; fullscreen; gamepad" allowFullScreen className="block h-[calc(100dvh-3rem)] min-h-72 w-full border-0 bg-black" />
+        <iframe src={project.link} title={project.title + ' 網頁試玩'} allow="autoplay; fullscreen; gamepad" allowFullScreen className="block h-[calc(100dvh-6.75rem-1px)] min-h-72 w-full border-0 bg-black" />
         <footer className="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-4 px-5 py-6">
           <div><h2 className="font-bold">Windows 試玩版</h2>
             <p className="mt-1 text-sm">{project.desktopVersion} · 完整解壓縮後執行 Play_HexTactics.cmd。桌面版與網頁版各自保存進度。</p></div>
