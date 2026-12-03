@@ -23,7 +23,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { study, project } = getStudy((await params).id);
-  return { title: `${project.title}｜專案介紹 · YUSUKE`, description: study.introduction };
+  return {
+    title: `${project.title}｜專案介紹 · YUSUKE`,
+    description: study.introduction,
+    ...(project.icon && { icons: { icon: project.icon } }),
+  };
 }
 
 export default async function ProjectStoryPage({ params }: Props) {

@@ -3,6 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "AI & Dev Portfolio",
+  icons: { icon: "/project-icons/portfolio.png" },
   description: "Showcasing AI tools and programming projects",
 };
 

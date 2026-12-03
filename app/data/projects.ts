@@ -4,6 +4,7 @@ export type CityDistrict = 'works' | 'expansion';
 export type PortfolioProject = {
   id: string;
   title: string;
+  icon?: string;
   category: ProjectCategory;
   featured?: boolean;
   caseStudy?: string;
@@ -32,6 +33,7 @@ export const getCityDistrict = (project: PortfolioProject): CityDistrict => proj
 export const projects: PortfolioProject[] = [
   {
     id: 'hex-grid',
+    icon: '/project-icons/hex-grid.png',
     title: 'Hex Grid 戰棋遊戲',
     category: 'games',
     description: '以 Godot 2D 打造的六角戰棋：五職業編隊、裝備與寶箱、分段劇情及回合回溯。從軍帳點兵、選擇路線到戰後結算，支援獨立戰役存檔槽與地圖編輯。',
@@ -48,6 +50,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'visual-novel',
+    icon: '/project-icons/visual-novel.png',
     title: 'AI 視覺小說引擎',
     category: 'games',
     description: '現代網頁視覺小說框架。支援結構化劇本解析、動態背景音效與沉浸式互動介面。',
@@ -63,6 +66,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'pivotlens',
+    icon: '/project-icons/pivotlens.png',
     title: 'PivotLens 台股選股分析',
     category: 'tools',
     featured: true,
@@ -79,6 +83,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'fruit-slot',
+    icon: '/project-icons/fruit-slot.png',
     title: '復古水果盤 · Unity 6',
     category: 'games',
     featured: true,
@@ -97,6 +102,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'material-library',
+    icon: '/project-icons/material-library.png',
     title: 'AI 影音素材庫與自動化爬蟲',
     category: 'tools',
     description: '整合 YAMNet AI 音訊特徵分析與 SQLite WAL 並發資料庫的內部素材檢索系統。',
@@ -111,6 +117,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'miffy',
+    icon: '/project-icons/miffy.png',
     title: 'Miffy · 互動角色展示',
     category: 'art',
     description: '角色全身動態與六種口形的互動展示，可調整身體、頭部與髮絲動作。',
@@ -126,6 +133,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'mimi',
+    icon: '/project-icons/mimi.png',
     title: 'Mimi · 互動角色展示',
     category: 'art',
     featured: true,
@@ -143,6 +151,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'eris',
+    icon: '/project-icons/eris.png',
     title: 'Eris · AI 角色分層互動展示',
     category: 'art',
     description: '以語義 RGBA 圖層、WebGL 變形與受限視線／眨眼系統打造的即時 2D 角色展示。支援呼吸、髮絲、姿勢、視線與核准的肩頸修補。',
@@ -158,6 +167,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'water-sort',
+    icon: '/project-icons/water-sort.png',
     title: 'AI 製作倒水遊戲',
     category: 'games',
     cityDistrict: 'expansion',

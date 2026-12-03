@@ -1,16 +1,32 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { projects } from '../../data/projects';
 import OpeningProject from './OpeningProject';
 
-export default async function OpenProjectPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+type Props = { params: Promise<{ id: string }> };
+
+async function getProject(params: Props['params']) {
   const { id } = await params;
   const project = projects.find(item => item.id === id);
-
   if (!project) notFound();
+  return project;
+}
+
+export function generateStaticParams() {
+  return projects.map(({ id }) => ({ id }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const project = await getProject(params);
+  return {
+    title: project.title,
+    description: project.description,
+    ...(project.icon && { icons: { icon: project.icon } }),
+  };
+}
+
+export default async function OpenProjectPage({ params }: Props) {
+  const project = await getProject(params);
 
   if (project.desktopDownload) {
     return (
