@@ -30,7 +30,7 @@ export default async function OpenProjectPage({ params }: Props) {
 
   if (project.desktopDownload) {
     return (
-      <main className="min-h-screen bg-[#151b19] text-[#f3ecd9]">
+      <main data-player={project.id} className="min-h-screen bg-[#151b19] text-[#f3ecd9]">
         <header className="mx-auto flex max-w-screen-2xl items-center justify-between gap-4 px-4 py-3">
           <h1 className="font-bold">{project.title}</h1>
           <a href="/" className="text-sm underline underline-offset-4">回作品集</a>
