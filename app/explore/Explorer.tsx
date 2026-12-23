@@ -12,15 +12,15 @@ import { artwork, colors, categories, HEIGHT, landmarks as previousLots, WIDTH }
 import { navigate } from './navigation';
 import styles from './explore.module.css';
 
-import { parkLots } from './park/lots';
+import { galleryFloors, galleryId, galleryName, parkLots, parkSiteId, parkTourIds } from './park/lots';
 const oldIds = previousLots.map(lot => lot.project.id);
-const parkIds = parkLots.map(lot => lot.project.id);
 type Status = 'loading' | 'ready' | 'flat' | 'failed';
 
 export default function Explorer({park = false}: {park?:boolean}) {
   preload(park ? '/explore/park.png' : artwork, { as: 'image', fetchPriority: 'high' });
   const landmarks = park ? parkLots : previousLots;
-  const tourIds = park ? parkIds : oldIds;
+  const tourIds = park ? parkTourIds : oldIds;
+  const siteId = (id: string) => park ? parkSiteId(id) : id;
   const root = useRef<HTMLDivElement>(null);
   const mini = useRef<HTMLDivElement>(null);
   const camera = useRef<ReturnType<typeof navigate> | null>(null);
@@ -31,12 +31,17 @@ export default function Explorer({park = false}: {park?:boolean}) {
   const [tour,setTour] = useState(true);
   const [welcome,setWelcome] = useState(true);
   const active = projects.find(project => project.id===selection?.id);
+  const activeSite = active && siteId(active.id);
+  const inGallery = park && activeSite===galleryId;
+  const floor = (id:string) => park ? galleryFloors.findIndex(f=>f.id===id)+1 : 0;
   const ready = status==='ready'||status==='flat';
   const results = projects.filter(project =>
-    [project.title,project.id,categories[project.category],...project.tags].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+    [project.title,project.id,categories[project.category],...project.tags,
+      floor(project.id) ? galleryName+' 角色館 動態立繪 '+floor(project.id)+'F' : '']
+      .join(' ').toLowerCase().includes(query.trim().toLowerCase()));
 
   function reveal(id: string, pinned: boolean) {
-    const lot = landmarks.find(lot => lot.project.id===id);
+    const lot = landmarks.find(lot => lot.project.id===siteId(id));
     if (lot) camera.current?.focus(lot);
     setSelection({id,pinned,left: (lot?.x ?? 0) > WIDTH*.58});
     setPanel(null);
@@ -58,6 +63,10 @@ export default function Explorer({park = false}: {park?:boolean}) {
     if (!hover) camera.current?.stop();
     else hold('building',true);
     if (panel || !id) { dismiss(); return; }
+    if (inGallery && id===galleryId && active) {
+      if (!hover) setSelection({id:active.id, pinned:true, left:!!selection?.left});
+      return;
+    }
     const label = root.current?.querySelector<HTMLButtonElement>('button[data-site="'+id+'"]');
     const left = (label?.getBoundingClientRect().left ?? 0) > window.innerWidth/2;
     if (!hover && window.innerWidth < 680) {
@@ -117,11 +126,29 @@ export default function Explorer({park = false}: {park?:boolean}) {
       <canvas aria-hidden="true" hidden />
       {park && <div className={styles.actors} data-life="" style={{width:WIDTH,height:HEIGHT}} aria-hidden="true">
         <canvas width={WIDTH} height={HEIGHT} />
+        <svg className={styles.pressSign} viewBox="0 0 80 72">
+          <g transform="translate(4 0) skewY(8)" stroke="#49243b" strokeWidth="2" strokeLinejoin="round">
+            <rect x="13" y="6" width="48" height="51" rx="4" fill="#924858"/>
+            <rect x="16" y="3" width="48" height="51" rx="4" fill="#fff5da"/>
+            <path d="M22 10h36M22 15h23" stroke="#bd8e7f"/>
+            <rect x="2" y="23" width="70" height="29" rx="5" fill="#984255"/>
+            <rect x="5" y="20" width="70" height="29" rx="5" fill="#ffd9ad"/>
+            <path d="M10 24h60" stroke="#fff6dd"/>
+            <circle cx="66" cy="29" r="2.7" fill="#1caa9e"/>
+            <path fill="#653346" d="M13 34h53v9H13z"/>
+            <path fill="#fffbed" d="M19 39h42l-5 19H14z"/>
+            <path d="M25 44l-2 9m11-9-2 9m11-9-2 9m11-9-2 9" stroke="#302739" strokeWidth="6"/>
+            <path d="M25 44l-2 9" stroke="#00acce" strokeWidth="6"/>
+            <path d="M34 44l-2 9" stroke="#f36287" strokeWidth="6"/>
+            <path d="M43 44l-2 9" stroke="#ffbf28" strokeWidth="6"/>
+          </g>
+        </svg>
       </div>}
       {landmarks.map(({project,name}) => <button key={project.id} type="button" data-site={project.id}
-        className={styles.pin} aria-pressed={project.id===active?.id}
+        className={styles.pin} aria-pressed={project.id===activeSite}
         onClick={e => { if (e.detail===0) reveal(project.id,true); }}>
         <i style={{background:colors[project.category]}}/>{name}
+        {park && project.id===galleryId && <span className={styles.levels}>{inGallery && active ? floor(active.id)+'F' : galleryFloors.length+' 層'}</span>}
       </button>)}
     </div>
     <div className={styles.brand}><strong>Y.</strong> YUSUKE <span>/</span> PORTFOLIO</div>
@@ -141,6 +168,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
       <h2>作品索引　{results.length} / {projects.length}</h2>
       {results.map(project => <button key={project.id} onClick={() => reveal(project.id,true)}>
         <i style={{background:colors[project.category]}}/>{project.title}
+        {!!floor(project.id) && <span className={styles.levels}>{floor(project.id)}F</span>}
       </button>)}
       {!results.length && <p>沒有符合的作品，試試「遊戲」或「美術」。</p>}
     </section>}
@@ -160,21 +188,27 @@ export default function Explorer({park = false}: {park?:boolean}) {
         </g></>}
         <rect fill="#fff9da4a" stroke="#fffef7" strokeWidth="22" rx="30"/>
         {landmarks.map(({project,x,centerY}) => <circle key={project.id} cx={x} cy={centerY}
-          r={active?.id===project.id?59:39} fill={colors[project.category]} stroke="white" strokeWidth="15"/>)}
+          r={activeSite===project.id?59:39} fill={colors[project.category]} stroke="white" strokeWidth="15"/>)}
       </svg>
     </div>
     <button className={styles.tour} aria-label={tour?'暫停自動導覽':'開啟自動導覽'} title={tour?'暫停自動導覽':'開啟自動導覽'} onClick={toggleTour}>
       {welcome ? <><Hand size={18}/>{park?'拖曳探索公園':'拖曳探索城市'}</> : <>{tour?<Pause size={15} fill="currentColor"/>:<Play size={15} fill="currentColor"/>}{tour?'暫停導覽':'開啟導覽'}</>}
     </button>
-    {active && <article className={styles.card} data-left={selection?.left} data-south={active.id==='water-sort'||active.id==='eris'} aria-label={active.title+'作品卡片'}
+    {active && <article className={styles.card} data-gallery={inGallery} data-left={selection?.left} data-south={activeSite==='water-sort'||activeSite==='eris'} aria-label={active.title+'作品卡片'}
       onPointerMove={() => hold('card',true)} onPointerLeave={() => hold('card',false)}>
-      <div className={styles.preview}>
-        <Image src={active.image} fill sizes="(max-width: 680px) 95vw, 330px" alt={active.imageAlt}
-          style={{objectFit:active.imageFit||'cover',objectPosition:active.imagePosition||'center'}}/>
+      <div className={styles.preview} data-paper={active.id==='print-ledger'}>
+        <Image key={active.id} src={active.image} fill sizes="(max-width: 680px) 95vw, 330px" alt={active.imageAlt}
+          style={{objectFit:inGallery?'contain':active.imageFit||'cover',objectPosition:inGallery?'center':active.imagePosition||'center'}}/>
         <button aria-label="關閉作品卡片" onClick={dismiss}><X size={18}/></button>
       </div>
       <div className={styles.body}>
-        <small><i style={{background:colors[active.category]}}/>{categories[active.category]}　/　{active.badge}</small>
+        {inGallery ? <div className={styles.floors} role="group" aria-label="角色立繪館樓層">
+          {galleryFloors.map(({id,name},i)=><button key={id} type="button" aria-pressed={id===active.id}
+            onClick={() => {
+              setSelection({id,pinned:true,left:!!selection?.left});
+              recordActivity();
+            }}><span>{i+1}F</span> {name}</button>)}
+        </div> : <small><i style={{background:colors[active.category]}}/>{categories[active.category]}　/　{active.badge}</small>}
         <h2>{active.title}</h2>
         <p>{active.description}</p>
         <div className={styles.actions}>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f3">
+  <title>印務帳本｜互動展示版</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./ledger.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header><div class="wrap head">
+    <div class="brand"><img width="35" height="35" src="./mark.svg" alt="">印務帳本</div>
+    <nav aria-label="主要功能">
+      <button data-view="jobs">工單工作台</button><button data-view="bills">月底對帳</button>
+      <button data-view="clients">客戶管理</button><button data-view="prices">計價試算</button>
+    </nav>
+    <div class="demo"><span>展示版</span><button data-do="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重設資料</button></div>
+  </div></header>
+  <main class="wrap" id="main"></main>
+  <noscript>請啟用 JavaScript 操作展示版。</noscript>
+  <footer class="wrap"><span id="privacy">所有資料均為虛構範例，操作僅儲存在此瀏覽器。請勿輸入真實資料。</span><span class="inks" aria-hidden="true"><i></i><i></i><i></i><i></i></span></footer>
+  <dialog aria-labelledby="dialogTitle"></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
