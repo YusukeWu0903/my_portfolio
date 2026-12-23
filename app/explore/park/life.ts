@@ -102,4 +102,3 @@ export function animatePark(canvas:HTMLCanvasElement) {
     reduced.removeEventListener('change',sync);
   };
 }
-

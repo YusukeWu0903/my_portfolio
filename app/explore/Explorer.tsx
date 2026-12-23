@@ -1,5 +1,6 @@
 'use client';
 
+import { preload } from 'react-dom';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -7,7 +8,7 @@ import { ArrowUpRight, Check, Crosshair, Hand, LayoutGrid, Menu, Minus, Pause, P
 import { projects } from '../data/projects';
 import { creator } from '../data/creator';
 import { useIdleProjectPreview } from '../useIdleProjectPreview';
-import { colors, categories, HEIGHT, landmarks as previousLots, WIDTH } from './city';
+import { artwork, colors, categories, HEIGHT, landmarks as previousLots, WIDTH } from './city';
 import { navigate } from './navigation';
 import styles from './explore.module.css';
 
@@ -17,6 +18,7 @@ const parkIds = parkLots.map(lot => lot.project.id);
 type Status = 'loading' | 'ready' | 'flat' | 'failed';
 
 export default function Explorer({park = false}: {park?:boolean}) {
+  preload(park ? '/explore/park.png' : artwork, { as: 'image', fetchPriority: 'high' });
   const landmarks = park ? parkLots : previousLots;
   const tourIds = park ? parkIds : oldIds;
   const root = useRef<HTMLDivElement>(null);
@@ -98,7 +100,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
     setTour(!tour);
   }
 
-  return <main className={styles.page} data-renderer={status}
+  return <main id="projects" className={styles.page} data-renderer={status}
     onPointerDownCapture={() => { hold('drag',true); recordActivity(); }}
     onKeyDown={e => { if (e.key==='Escape') { camera.current?.stop(); dismiss(); } }}
     onFocusCapture={e => hold('keyboard',e.target.matches(':focus-visible'))}
@@ -130,8 +132,8 @@ export default function Explorer({park = false}: {park?:boolean}) {
     {panel==='menu' && <nav className={styles.panel} aria-label="城市選單">
       <h2>版型切換</h2>
       <button onClick={() => setPanel(null)}><Check size={18}/>{park ? '河畔公園' : 'HD-2D 城市探索'}</button>
-      <Link href={park ? '/explore' : '/explore/park'}><LayoutGrid size={17}/>{park ? 'HD-2D 城市探索（上一版）' : '河畔公園・動態街區'}</Link>
-      <Link href="/"><LayoutGrid size={17}/>原版作品街區與其他版型</Link>
+      <Link href={park ? '/explore' : '/'}><LayoutGrid size={17}/>{park ? 'HD-2D 城市探索（上一版）' : '河畔公園・動態街區'}</Link>
+      <Link href="/classic"><LayoutGrid size={17}/>原版作品街區與其他版型</Link>
       <a href={creator.github} target="_blank" rel="noopener noreferrer">YUSUKE 的 GitHub <ArrowUpRight size={16}/></a>
     </nav>}
     {panel==='find' && <section className={styles.panel} aria-label="所有作品">
@@ -177,8 +179,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
         <p>{active.description}</p>
         <div className={styles.actions}>
           {active.caseStudy && <Link href={active.caseStudy}>專案介紹</Link>}
-          {active.desktopDownload && <a href={active.link} target="_blank" rel="noopener noreferrer">網頁試玩 <ArrowUpRight size={15}/></a>}
-          <a href={'/open/'+active.id} target="_blank" rel="noopener noreferrer">{active.desktopDownload?'下載 Windows 版':'查看作品'} <ArrowUpRight size={15}/></a>
+          <a href={'/open/'+active.id} target="_blank" rel="noopener noreferrer">{active.desktopDownload?'直接遊玩':'查看作品'} <ArrowUpRight size={15}/></a>
         </div>
       </div>
     </article>}

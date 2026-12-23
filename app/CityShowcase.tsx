@@ -109,7 +109,7 @@ export default function CityShowcase({ projects, onSwitch }: { projects: Portfol
         <div className={styles.switcher}>
           <button className={styles.switchButton} type="button" aria-expanded={menu} aria-controls="city-layout-menu" onClick={() => setMenu(!menu)}>版型：作品街區 <ChevronDown size={14} /></button>
           {menu && <div className={styles.menu} id="city-layout-menu">
-            <Link href="/explore/park" className="block rounded-lg bg-teal-800 p-3 text-xs font-bold text-white hover:bg-teal-700">河畔公園・動態街區</Link>
+            <Link href="/" className="block rounded-lg bg-teal-800 p-3 text-xs font-bold text-white hover:bg-teal-700">河畔公園・動態街區</Link>
             <Link href="/explore" className="block rounded-lg bg-emerald-50 p-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100">HD-2D 城市探索</Link>
             {modes.map(([mode, label]) => <button key={mode} type="button" onClick={() => { setMenu(false); onSwitch(mode); }}>{label}{mode === 'city' ? ' ✓' : ''}</button>)}
           </div>}
