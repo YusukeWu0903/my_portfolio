@@ -39,7 +39,7 @@ export const parkLots = entrances.flatMap<Landmark>(project => {
   }
   const xs = shape.map(p=>p[0]), ys = shape.map(p=>p[1]);
   const y = Math.min(...ys)-6;
-  const name = project.id === galleryId ? galleryName : landmarks.find(p=>p.project.id===project.id)?.name ?? project.title;
+  const name = project.id === galleryId ? galleryName : landmarks.find(p=>p.project.id===project.id)?.name ?? project.title.split('·')[0].trim();
   return [{project, name,
     x:(Math.min(...xs)+Math.max(...xs))/2, y, centerY:(y+Math.max(...ys))/2, shape}];
 });

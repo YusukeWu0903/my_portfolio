@@ -5,7 +5,7 @@ import Link from 'next/link';
 import PortfolioDetails from './PortfolioDetails';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, MapPin, X } from 'lucide-react';
-import { getCityDistrict, type PortfolioProject } from './data/projects';
+import { getCityDistrict, projectAction, type PortfolioProject } from './data/projects';
 import styles from './CityShowcase.module.css';
 import { useIdleProjectPreview } from './useIdleProjectPreview';
 
@@ -13,7 +13,7 @@ type Layout = 'city' | 'showcase' | 'retro' | 'cyberpunk' | 'editorial';
 type Anchor = { id: string; x: number; y: number };
 type District = 'works' | 'expansion';
 const modes: [Layout, string][] = [['city', '作品街區'], ['showcase', '作品優先 · 輪播'], ['retro', 'Retro Arcade'], ['cyberpunk', 'Cyberpunk Launcher'], ['editorial', 'Fashion Editorial']];
-const names: Record<string, string> = { 'hex-grid': 'Hex Grid 戰棋', 'visual-novel': 'AI 視覺小說', pivotlens: '台股選股', 'material-library': 'AI 影音素材庫', miffy: 'Miffy', mimi: 'Mimi', eris: 'Eris', 'fruit-slot': '水果盤', 'water-sort': '倒水遊戲' };
+const names: Record<string, string> = { 'hex-grid': 'Hex Grid 戰棋', 'visual-novel': 'AI 視覺小說', pivotlens: '台股選股', 'material-library': 'AI 影音素材庫', miffy: 'Miffy', mimi: 'Mimi', eris: 'Eris', 'fruit-slot': '水果盤', 'space-crash': 'Space Crash', loteria: 'Lotería', 'water-sort': '倒水遊戲' };
 const categories = { games: '遊戲開發', tools: '工具開發', art: 'AI 美術' };
 
 export default function CityShowcase({ projects, onSwitch }: { projects: PortfolioProject[]; onSwitch: (mode: Layout) => void }) {
@@ -137,7 +137,7 @@ export default function CityShowcase({ projects, onSwitch }: { projects: Portfol
           {failed && !ready && <div className={styles.loading} role="status">地圖暫時無法顯示<small>仍可從下方選擇所有作品。</small></div>}
           {active && <article ref={card} id="city-project-card" className={styles.card} aria-label={`${active.title}作品卡片`} onPointerEnter={event => { if (event.pointerType === 'mouse') hold('card', true); }} onPointerLeave={() => hold('card', false)}>
             <div className={styles.cardImage}><Image src={active.image} alt={active.imageAlt} fill sizes="(max-width: 760px) 90vw, 340px" className={active.imageFit === 'contain' ? styles.contain : styles.cover} style={{ objectPosition: active.imagePosition === 'left' ? 'left' : 'center' }} /><span className={styles.category}>{categories[active.category]}</span><button type="button" className={styles.close} aria-label="關閉作品卡片" onClick={dismiss}><X size={16} /></button></div>
-            <div className={styles.cardBody}><p className={styles.cardKicker}>{active.featured ? '主打專案 / ' : 'PROJECT / '}{String(projects.indexOf(active) + 1).padStart(2, '0')}</p><h2>{active.title}</h2><p>{active.description}</p><div className={styles.tags}>{active.tags.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}</div><div className={styles.cardActions}>{active.caseStudy && <Link href={active.caseStudy}>專案介紹 <ArrowUpRight size={15} /></Link>}{active.desktopDownload ? <a href={`/open/${active.id}`} target="_blank" rel="noopener noreferrer">直接遊玩 <ArrowUpRight size={17} /></a> : <a href={`/open/${active.id}`} target="_blank" rel="noopener noreferrer">查看作品 <ArrowUpRight size={17} /></a>}</div></div>
+            <div className={styles.cardBody}><p className={styles.cardKicker}>{active.featured ? '主打專案 / ' : 'PROJECT / '}{String(projects.indexOf(active) + 1).padStart(2, '0')}</p><h2>{active.title}</h2><p>{active.description}</p><div className={styles.tags}>{active.tags.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}</div><div className={styles.cardActions}>{active.caseStudy && <Link href={active.caseStudy}>專案介紹 <ArrowUpRight size={15} /></Link>}<a href={`/open/${active.id}`} target="_blank" rel="noopener noreferrer">{projectAction(active)} <ArrowUpRight size={17} /></a></div></div>
           </article>}
           <div className={styles.mapBottom}><span>{hasProjects ? '沿著街道，探索每一個想法。' : '新的作品，將在這裡發生。'}</span><span>{hasProjects ? '點選建築或標籤預覽 · 從卡片查看作品' : '擴建預定地 · 敬請期待'} <span className={styles.mobileHint}> · 左右滑動地圖</span></span></div>
         </div>

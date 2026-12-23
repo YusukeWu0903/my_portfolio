@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight, Check, Crosshair, Hand, LayoutGrid, Menu, Minus, Pause, Play, Plus, Search, X } from 'lucide-react';
-import { projects } from '../data/projects';
+import { projectAction, projects } from '../data/projects';
 import { creator } from '../data/creator';
 import { useIdleProjectPreview } from '../useIdleProjectPreview';
 import { artwork, colors, categories, HEIGHT, landmarks as previousLots, WIDTH } from './city';
@@ -194,7 +194,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
     <button className={styles.tour} aria-label={tour?'暫停自動導覽':'開啟自動導覽'} title={tour?'暫停自動導覽':'開啟自動導覽'} onClick={toggleTour}>
       {welcome ? <><Hand size={18}/>{park?'拖曳探索公園':'拖曳探索城市'}</> : <>{tour?<Pause size={15} fill="currentColor"/>:<Play size={15} fill="currentColor"/>}{tour?'暫停導覽':'開啟導覽'}</>}
     </button>
-    {active && <article className={styles.card} data-gallery={inGallery} data-left={selection?.left} data-south={activeSite==='water-sort'||activeSite==='eris'} aria-label={active.title+'作品卡片'}
+    {active && <article className={styles.card} data-gallery={inGallery} data-left={selection?.left} data-south={activeSite==='water-sort'||activeSite==='eris'||activeSite==='space-crash'} aria-label={active.title+'作品卡片'}
       onPointerMove={() => hold('card',true)} onPointerLeave={() => hold('card',false)}>
       <div className={styles.preview} data-paper={active.id==='print-ledger'}>
         <Image key={active.id} src={active.image} fill sizes="(max-width: 680px) 95vw, 330px" alt={active.imageAlt}
@@ -213,7 +213,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
         <p>{active.description}</p>
         <div className={styles.actions}>
           {active.caseStudy && <Link href={active.caseStudy}>專案介紹</Link>}
-          <a href={'/open/'+active.id} target="_blank" rel="noopener noreferrer">{active.desktopDownload?'直接遊玩':'查看作品'} <ArrowUpRight size={15}/></a>
+          <a href={'/open/'+active.id} target="_blank" rel="noopener noreferrer">{projectAction(active)} <ArrowUpRight size={15}/></a>
         </div>
       </div>
     </article>}

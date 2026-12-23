@@ -13,6 +13,7 @@ export type PortfolioProject = {
   description: string;
   tags: string[];
   link: string;
+  playable?: boolean;
   desktopDownload?: string;
   desktopVersion?: string;
   image: string;
@@ -24,6 +25,9 @@ export type PortfolioProject = {
   retroBg: string;
   retroColor: string;
 };
+
+export const projectAction = (project: PortfolioProject) =>
+  project.playable || project.desktopDownload ? '直接遊玩' : '查看作品';
 
 export const getCityDistrict = (project: PortfolioProject): CityDistrict => project.cityDistrict ?? 'works';
 
@@ -182,6 +186,42 @@ export const projects: PortfolioProject[] = [
     span: 'col-span-1 md:col-span-2 lg:col-span-2',
     retroBg: 'bg-[#A8CAFF]',
     retroColor: 'text-black',
+  },
+  {
+    id: 'space-crash',
+    title: 'Space Crash · 天空衝刺',
+    category: 'games',
+    cityDistrict: 'expansion',
+    citySlot: 0,
+    playable: true,
+    description: '火箭升空後，倍率會一路攀升。用虛擬點數分兩注挑戰，在爆炸前手動收回，或為每一注設定不同的自動收回倍率。',
+    tags: ['JavaScript', 'Canvas', '火箭', '倍率', '虛擬點數', '休閒遊戲'],
+    link: 'https://casual-game-collection-liart.vercel.app/space-crash',
+    image: '/project-previews/space-crash.png',
+    imageFit: 'contain',
+    imageAlt: '火箭升至 1.53 倍，A 注已自動收回，B 注仍在飛行',
+    badge: '雙注挑戰',
+    span: 'col-span-1 md:col-span-1 lg:col-span-1',
+    retroBg: 'bg-[#153664]',
+    retroColor: 'text-white',
+  },
+  {
+    id: 'loteria',
+    title: 'Lotería · 墨西哥賓果',
+    category: 'games',
+    cityDistrict: 'expansion',
+    citySlot: 2,
+    playable: true,
+    description: '與三名電腦對手比眼力。跟著翻牌，在 4 × 4 底板上標記相同圖案，用虛擬點數進行對局，搶先連成一線就按下 ¡LOTERÍA!',
+    tags: ['React', 'JavaScript', 'Bingo', '圖卡', '虛擬點數', '休閒遊戲'],
+    link: 'https://casual-game-collection-liart.vercel.app/loteria',
+    image: '/project-previews/loteria.png',
+    imageFit: 'contain',
+    imageAlt: '墨西哥賓果牌桌，第十張翻出木桶，底板已標記梨子和蝦子',
+    badge: '圖卡賓果',
+    span: 'col-span-1 md:col-span-1 lg:col-span-1',
+    retroBg: 'bg-[#0A6157]',
+    retroColor: 'text-white',
   },
   {
     id: 'water-sort',
