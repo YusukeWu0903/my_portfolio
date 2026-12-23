@@ -1,0 +1,82 @@
+:global(body):has(.page)>:global(nav){display:none}
+.page{
+  --paper:#fffdf0;--ink:#102e2b;--shadow:0 3px 12px #1c142342,0 1px 3px #1c14232e;
+  --edge:clamp(14px,1.6vw,26px);
+  position:fixed;inset:0;isolation:isolate;overflow:hidden;background:#183337;color:var(--ink);
+  font-family:Arial,"Microsoft JhengHei",sans-serif;user-select:none;
+}
+.page button,.page a{cursor:pointer;touch-action:manipulation}
+.page :focus-visible{outline:3px solid #ffcb5e;outline-offset:3px}
+.map,.street,.map canvas{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.map{cursor:grab;outline:none!important;-webkit-tap-highlight-color:transparent}
+.street{transform-origin:0 0;will-change:transform;background-size:100% 100%;image-rendering:pixelated}
+.street svg{display:block;width:100%;height:100%;fill:transparent}
+.street polygon{cursor:pointer}
+.map canvas{width:100%;height:100%;pointer-events:none}
+.map[data-dragging],.map[data-dragging] *{cursor:grabbing}
+.page[data-renderer="loading"] .map,.page[data-renderer="failed"] .map{visibility:hidden}
+.page .pin{position:absolute;top:0;left:0;touch-action:none;white-space:nowrap;font-size:clamp(13px,1.1vw,18px);font-weight:800;line-height:1.2;background:var(--paper);padding:8px 15px;box-shadow:var(--shadow);border-radius:30px;will-change:transform;transition:color .15s,background .15s}
+.pin:not([hidden]),.brand,.tools,.controls,.tour,.panel button,.panel a,.body small,.actions,.actions a,.input{display:flex;align-items:center;gap:8px}
+.pin::after{content:"";position:absolute;top:calc(100% - 1px);left:calc(50% - 6px);border:6px solid transparent;border-top:10px solid var(--paper);filter:drop-shadow(0 2px 2px #24142b33)}
+.pin:hover,.pin[aria-pressed=true]{--paper:var(--ink);color:#fffdf0;z-index:1;box-shadow:0 0 0 2px #fffaf2,var(--shadow)}
+.page i{width:10px;height:10px;flex-shrink:0;display:inline-block;border-radius:50%}
+.brand,.tools,.controls,.mini,.tour,.panel,.card,.status{position:absolute;z-index:2}
+.brand,.tools button,.controls,.tour,.panel,.card,.status,.preview button{background:var(--paper);box-shadow:var(--shadow);border-radius:30px}
+.brand,.tools{top:max(var(--edge),env(safe-area-inset-top))}
+.brand{left:var(--edge);font-weight:800;font-size:clamp(13px,1.15vw,18px);letter-spacing:.06em;padding:7px 20px 7px 9px;gap:10px}
+.brand strong{background:var(--ink);color:var(--paper);border-radius:10px;display:grid;place-items:center;height:34px;width:34px;font-size:19px}
+.brand span{opacity:.55}
+.tools{right:var(--edge);gap:12px}
+.tools button,.controls button,.preview button{display:grid;place-items:center;width:48px;height:48px;border-radius:50%}
+.tools button:hover,.controls button:hover,.tour:hover,.tools button[aria-expanded=true]{background:#dcebdd}
+.controls,.tour,.mini{bottom:max(var(--edge),env(safe-area-inset-bottom))}
+.controls{left:var(--edge);gap:0;padding:2px}
+.controls svg,.tools svg{width:22px}
+.tour{left:50%;transform:translateX(-50%);font-size:14px;letter-spacing:.02em;padding:12px 19px;font-weight:bold;white-space:nowrap}
+.mini{right:var(--edge);width:clamp(152px,13vw,220px);aspect-ratio:1.5;background:#708476da;border:2px solid var(--paper);border-radius:19px;cursor:crosshair;overflow:hidden;box-shadow:var(--shadow);touch-action:none;backdrop-filter:blur(5px)}
+.mini svg{width:100%;height:100%}
+.panel,.card{z-index:4;top:calc(max(var(--edge),env(safe-area-inset-top)) + 61px);right:var(--edge);border-radius:21px;width:min(348px,100% - 2 * var(--edge));max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior:contain;box-shadow:0 8px 38px #11152a59}
+.panel{padding:12px}
+.panel h2{font-size:12px;letter-spacing:.06em;padding:12px;font-weight:bold;color:#547569}
+.panel button,.panel a{font-size:14px;width:100%;font-weight:600;text-align:left;min-height:44px;padding:10px 12px;border-radius:12px}
+.panel button:hover,.panel a:hover{background:#e1eadb}
+.panel p{padding:15px;font-size:14px}
+.input{background:#f0f0e5;border-radius:15px;padding:0 10px}
+.input input{min-width:0;flex:1;outline:none!important;font-size:16px}
+.input button{width:auto;padding:5px}
+.card{width:min(332px,42%);top:50%;transform:translateY(-50%);max-height:calc(100dvh - 172px);user-select:text}
+.card[data-left=true]{left:var(--edge);right:auto}
+.preview{height:min(180px,27dvh);position:relative;background:#212432}
+.preview button{position:absolute;right:10px;top:10px;width:36px;height:36px}
+.body{padding:17px 18px 18px}
+.body small{font-weight:600;letter-spacing:.02em;font-size:11px;color:#507269}
+.body h2{margin:6px 0;font-size:19px;font-weight:800;line-height:1.38}
+.body p{font-size:13px;line-height:1.65;color:#496058}
+.actions{margin-top:16px}
+.actions a{border-radius:24px;padding:12px 9px;font-size:13px;justify-content:center;font-weight:700;flex:1;background:#e1ebdd;white-space:nowrap;gap:3px}
+.actions a:last-child{background:var(--ink);color:var(--paper);flex:1.35}
+.actions a:hover{filter:brightness(1.14)}
+.status{top:50%;left:50%;transform:translate(-50%,-50%);padding:13px 20px;font-size:14px;white-space:nowrap}
+@media(max-width:679px){
+  .brand{padding:6px 12px 6px 6px;font-size:11px;gap:6px;letter-spacing:.025em}
+  .brand strong{width:30px;height:30px;border-radius:9px;font-size:17px}
+  .tools{gap:7px}.tools button,.controls button{width:42px;height:42px}
+  .controls{flex-direction:column}
+  .mini{width:108px;border-radius:14px}
+  .tour{left:calc(50% - 30px);font-size:12px;gap:6px;padding:12px}
+  .page .pin{padding:9px 12px;gap:6px}
+  .card,.card[data-left=true]{left:var(--edge);right:var(--edge);top:auto;bottom:max(var(--edge),env(safe-area-inset-bottom));width:auto;transform:none;max-height:54dvh}
+  .preview{height:clamp(100px,19dvh,175px)}
+  .body{padding:12px 16px 14px}.body h2{font-size:17px}.body p{font-size:12px}
+  .actions{margin-top:10px}
+}
+@media(max-height:540px){
+  .card,.card[data-left=true]{top:76px;bottom:auto;transform:none;max-height:calc(100dvh - 90px)}
+  .preview{height:113px}.mini{width:116px}
+  .brand,.tools{top:12px}
+}
+@media(max-width:679px) and (min-height:600px){
+  .card[data-south=true] .preview{height:clamp(85px,13dvh,120px)}
+  .card[data-south=true] .body p{display:none}
+}
+.actors{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;image-rendering:pixelated;will-change:transform}

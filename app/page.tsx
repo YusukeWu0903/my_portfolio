@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import WorksFirstShowcase from './WorksFirstShowcase';
 import CityShowcase from './CityShowcase';
@@ -171,6 +172,8 @@ export default function Home() {
                   }`}
                 >
                   <div className="p-2 space-y-1">
+                    <Link href="/explore/park" className="block rounded-lg bg-teal-800 p-3 text-xs font-bold text-white hover:bg-teal-700">河畔公園・動態街區</Link>
+                    <Link href="/explore" className="block px-4 py-3 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100">HD-2D 城市探索</Link>
                     <button type="button" onClick={() => { setLayoutMode('city'); setDropdownOpen(false); }} className="w-full text-left px-4 py-3 rounded-xl text-xs font-mono text-emerald-700 bg-emerald-50 hover:bg-emerald-100">🗺️ 作品街區 (互動地圖)</button>
                     <button
                       onClick={() => { setLayoutMode('showcase'); setDropdownOpen(false); }}
