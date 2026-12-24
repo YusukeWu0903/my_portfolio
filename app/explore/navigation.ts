@@ -1,5 +1,5 @@
 import { bounds, startView, clamp, WIDTH, HEIGHT, PARK_HEIGHT, parkArtwork, landmarks as previousLots, artwork, type View, type Landmark } from './city';
-import { parkLots } from './park/lots';
+import { casinoId, parkLots } from './park/lots';
 import { animatePark } from './park/life';
 
 export function navigate(
@@ -135,6 +135,11 @@ export function navigate(
       distance=gap(); moved=true; onMove();
     }
   },{signal});
+  // The map owns pan and pinch. A native fling can swallow the first tap
+  // on the search or menu button after a fast swipe in mobile Chromium.
+  if (park) root.addEventListener('touchmove', e => {
+    if (e.cancelable) e.preventDefault();
+  },{signal,passive:false});
   root.addEventListener('pointermove', e => {
     const point = pointers.get(e.pointerId);
     if (!point) {
@@ -143,7 +148,7 @@ export function navigate(
       if (id===hoverId) return;
       hoverId=id;
       clearTimeout(hoverTimer);
-      if (id) hoverTimer=window.setTimeout(() => onPick(id,true),260);
+      if (id) hoverTimer=window.setTimeout(() => onPick(id,true),park && id===casinoId ? 125 : 260);
       return;
     }
     if (!moved && Math.hypot(e.clientX-startX,e.clientY-startY)<6) return;

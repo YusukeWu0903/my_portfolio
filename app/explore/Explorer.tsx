@@ -1,7 +1,7 @@
 'use client';
 
 import { preload } from 'react-dom';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight, Check, Crosshair, Hand, LayoutGrid, Menu, Minus, Pause, Play, Plus, Search, X } from 'lucide-react';
@@ -12,6 +12,8 @@ import { artwork, colors, categories, HEIGHT, PARK_HEIGHT, parkArtwork, landmark
 import { navigate } from './navigation';
 import styles from './explore.module.css';
 
+import CasinoShortcuts from './park/CasinoShortcuts';
+import { shortcutLayout } from './park/shortcutLayout';
 import CasinoHall from './park/CasinoHall';
 import { casinoGames, casinoId, casinoName, galleryFloors, galleryId, galleryName, parkLots, parkSiteId, parkTourIds } from './park/lots';
 const oldIds = previousLots.map(lot => lot.project.id);
@@ -29,6 +31,8 @@ export default function Explorer({park = false}: {park?:boolean}) {
   const [status,setStatus] = useState<Status>('loading');
   const [panel,setPanel] = useState<'menu'|'find'|null>(null);
   const [hall,setHall] = useState(false);
+  const [shortcuts,setShortcuts] = useState<ReturnType<typeof shortcutLayout> | null>(null);
+  const closeShortcuts = useCallback(() => setShortcuts(null),[]);
   const [query,setQuery] = useState('');
   const [selection,setSelection] = useState<{id:string; pinned:boolean; left:boolean} | null>(null);
   const [tour,setTour] = useState(true);
@@ -46,15 +50,17 @@ export default function Explorer({park = false}: {park?:boolean}) {
 
   function reveal(id: string, pinned: boolean) {
     const lot = landmarks.find(lot => lot.project.id===siteId(id));
+    closeShortcuts();
     if (lot) camera.current?.focus(lot);
     setSelection({id,pinned,left: (lot?.x ?? 0) > WIDTH*.58});
     setPanel(null);
   }
   const {hold,recordActivity} = useIdleProjectPreview(tourIds,
-    ready && !hall && tour && !welcome && !panel && !selection?.pinned,
+    ready && !shortcuts && !hall && tour && !welcome && !panel && !selection?.pinned,
     id => reveal(id,false));
 
   function dismiss() {
+    closeShortcuts();
     setPanel(null);
     setSelection(null);
     hold('card',false);
@@ -88,13 +94,22 @@ export default function Explorer({park = false}: {park?:boolean}) {
   // A landmark passing under a stationary cursor during a tour isn't user input.
   const onPick = useEffectEvent((id: string|null, hover = false) => {
     if (hall) return;
-    if (hover && (selection?.pinned || panel)) return;
+    const casino = park && id===casinoId;
+    if (hover && (panel || (selection?.pinned && !casino))) return;
+    if (!casino) closeShortcuts();
     if (!hover) camera.current?.stop();
     else hold('building',true);
     if (panel || !id) { dismiss(); return; }
-    if (park && id===casinoId) {
-      if (!hover) enterHall();
-      else { setSelection(null); hold('card',false); }
+    if (casino) {
+      if (!hover) { enterHall(); return; }
+      const building = root.current?.querySelector('polygon[data-site="'+id+'"]');
+      const label = root.current?.querySelector('button[data-site="'+id+'"]');
+      if (building && label && mini.current && matchMedia('(any-hover:hover)').matches) {
+        setSelection(null);
+        hold('card',false);
+        setShortcuts(shortcutLayout(casinoGames.length,building.getBoundingClientRect(),
+          label.getBoundingClientRect(),mini.current.getBoundingClientRect(),window.innerWidth,window.innerHeight));
+      }
       return;
     }
     if (inGallery && id===galleryId && active) {
@@ -253,6 +268,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
         </div>
       </div>
     </article>}
+    {shortcuts && !hall && !panel && <CasinoShortcuts layout={shortcuts} onClose={closeShortcuts}/>}
     {hall && <CasinoHall onExit={exitHall}/>}
     {!ready && !panel && !active && <div className={styles.status} role="status">{status==='failed'
       ? <button onClick={()=>togglePanel('find')}>地圖載入失敗，查看作品索引</button> : '正在走進作品街區…'}</div>}

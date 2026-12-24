@@ -1,4 +1,4 @@
-import { projects } from '../../data/projects';
+import { projects, type PortfolioProject } from '../../data/projects';
 import { landmarks, type Landmark } from '../city';
 
 // Each physical site has a single polygon, label and minimap marker.
@@ -11,7 +11,9 @@ export const galleryFloors = [
 export const galleryId = galleryFloors[0].id;
 export const galleryName = '角色立繪館';
 export const casinoName = '河畔娛樂城';
-export const casinoGames = projects.filter(p => p.casino);
+type CasinoGame = PortfolioProject & { casino: NonNullable<PortfolioProject['casino']> };
+export const casinoGames = projects.filter((p): p is CasinoGame => !!p.casino);
+export const shortcutIcon = (game: CasinoGame) => game.casino.icon || game.icon || game.image;
 const gameIds = new Set(casinoGames.map(p => p.id));
 export const casinoId = casinoGames[0]?.id;
 export const parkSiteId = (id: string) => gameIds.has(id) ? casinoId

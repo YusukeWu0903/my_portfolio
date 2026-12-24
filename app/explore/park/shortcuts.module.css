@@ -1,0 +1,32 @@
+.shortcuts { position:absolute; inset:0; z-index:3; pointer-events:none }
+.shortcuts a {
+  position:absolute; display:block; transform:translate(-50%,-50%); padding:4px;
+  pointer-events:auto; border-radius:50%; color:#fff9da;
+}
+.face {
+  display:block; width:100%; height:100%; padding:3px; border-radius:50%;
+  background:linear-gradient(#fff9d5,#f6bc4a 42%,#c87e2e 62%,#ffe28a 95%);
+  box-shadow:0 0 0 2px #402b29,0 3px 0 1.5px #402b29,0 6px 8px #1517296b;
+  animation:appear .16s ease-out backwards;
+}
+.face img { width:100%; height:100%; object-fit:cover; border-radius:50% }
+.shortcuts a:is(:hover,:focus-visible) { z-index:1 }
+.shortcuts a:is(:hover,:focus-visible) .face { transform:translateY(-4px) scale(1.11); box-shadow:0 0 0 2px #36271e,0 0 0 5px #fff6c8,0 6px 14px #090f2399 }
+.tip {
+  display:none; position:absolute; left:50%; bottom:calc(100% + 12px);
+  white-space:nowrap; padding:7px 12px; line-height:1.25; font-size:14px; font-weight:700;
+  background:#103931; color:#fffdeb; box-shadow:0 2px 9px #2f262955; transform:translateX(-50%);
+  border-radius:10px; border:1.5px solid #ffd687; pointer-events:none;
+}
+.tip[data-edge=left] { left:0;transform:none }
+.tip[data-edge=right] { left:auto;right:0;transform:none }
+.tip b { color:#ffdb8e; margin-left:6px }
+.tip::after {
+  content:''; position:absolute; left:50%; bottom:-5px; width:8px; height:8px;
+  transform:translateX(-50%) rotate(45deg); background:#103931;
+  border-right:1px solid #ffd687; border-bottom:1px solid #ffd687;
+}
+.shortcuts a:is(:hover,:focus-visible) .tip { display:block }
+@keyframes appear { from { transform:translateY(8px) scale(.82); opacity:0 } }
+@media(prefers-reduced-motion:reduce) { .face { animation:none } }
+@media(any-hover:none) { .shortcuts { display:none } }

@@ -14,10 +14,14 @@ test('casino and gallery each share one site, extra games never claim vacant lan
     const dice = projects.find(p=>p.id==='jhandi-munda');
     assert.equal(dice.link,'https://casual-game-collection-liart.vercel.app/jhandi-munda');
     assert.ok(dice.casino && dice.playable);
+    const dominoes = projects.find(p=>p.id==='dominoes');
+    assert.equal(dominoes.link,'https://casual-game-collection-liart.vercel.app/dominoes');
+    assert.ok(dominoes.casino && dominoes.playable);
     const gameCount = projects.filter(p=>p.casino).length;
     for(let n=1;n<=9;n++) projects.push({...dice,id:'game-'+n});
+    projects.at(-1).icon=undefined;
     projects.push({...projects[0],id:'unplaced'});
-    const {parkLots,casinoGames,galleryFloors,parkSiteId,parkTourIds}=await import('../app/explore/park/lots.ts');
+    const {parkLots,casinoGames,shortcutIcon,galleryFloors,parkSiteId,parkTourIds}=await import('../app/explore/park/lots.ts');
     const lookup = id => parkLots.find(lot=>lot.project.id===parkSiteId(id));
     assert.deepEqual(galleryFloors.map(f=>f.id),['miffy','mimi','eris']);
     assert.equal(lookup('miffy'),lookup('mimi'));
@@ -25,6 +29,8 @@ test('casino and gallery each share one site, extra games never claim vacant lan
     assert.equal(lookup('miffy').x,1053);
     assert.equal(lookup('print-ledger').x,1357.5);
     assert.equal(casinoGames.length,gameCount+9);
+    assert.equal(shortcutIcon(casinoGames.at(-1)),dice.image);
+    assert.equal(shortcutIcon(dominoes),dominoes.icon);
     for (const game of casinoGames) assert.equal(lookup(game.id),lookup('fruit-slot'));
     assert.equal(lookup('loteria').name,'河畔娛樂城');
     assert.equal(parkLots.length,8);

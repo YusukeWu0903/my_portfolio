@@ -14,7 +14,7 @@ export type PortfolioProject = {
   tags: string[];
   link: string;
   playable?: boolean;
-  casino?: { name: string; tagline: string };
+  casino?: { name: string; tagline: string; icon?: string };
   desktopDownload?: string;
   desktopVersion?: string;
   image: string;
@@ -34,6 +34,8 @@ export const getCityDistrict = (project: PortfolioProject): CityDistrict => proj
 
 // cityDistrict selects the street; citySlot optionally preserves a specific parcel.
 // Add a project here with its preview image in public/project-previews/.
+// Add casino metadata to include a game in the hall and the park shortcuts.
+// The shortcut uses casino.icon, then the project icon or preview image.
 // Every layout and the works-first carousel use this same list.
 export const projects: PortfolioProject[] = [
   {
@@ -88,7 +90,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'fruit-slot',
-    casino: { name: '復古水果盤', tagline: '四排轉輪，40 條支付線' },
+    casino: { icon: '/project-icons/casino/fruit-slot.svg', name: '復古水果盤', tagline: '四排轉輪，40 條支付線' },
     icon: '/project-icons/fruit-slot.png',
     title: '復古水果盤 · Unity 6',
     category: 'games',
@@ -191,6 +193,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'space-crash',
+    icon: '/project-icons/casino/space-crash.svg',
     casino: { name: '天空衝刺', tagline: '雙注起飛，掌握收回時機' },
     title: 'Space Crash · 天空衝刺',
     category: 'games',
@@ -210,6 +213,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'loteria',
+    icon: '/project-icons/casino/loteria.svg',
     casino: { name: '墨西哥賓果', tagline: '跟著翻牌，搶先連成一線' },
     title: 'Lotería · 墨西哥賓果',
     category: 'games',
@@ -229,6 +233,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'jhandi-munda',
+    icon: '/project-icons/casino/jhandi-munda.svg',
     title: 'Jhandi Munda · 六骰圖案',
     casino: { name: '六骰圖案', tagline: '挑選圖案，看六顆骰子逐一揭曉' },
     category: 'games',
@@ -244,6 +249,26 @@ export const projects: PortfolioProject[] = [
     badge: '六骰挑戰',
     span: 'col-span-1 md:col-span-1 lg:col-span-1',
     retroBg: 'bg-[#075A50]',
+    retroColor: 'text-white',
+  },
+  {
+    id: 'dominoes',
+    icon: '/project-icons/casino/dominoes.svg',
+    title: 'Dominoes · 骨牌對戰',
+    casino: { name: '骨牌對戰', tagline: '雙人或四人接牌，先達 20 分獲勝' },
+    category: 'games',
+    cityDistrict: 'expansion',
+    citySlot: 5,
+    playable: true,
+    description: '選擇雙人對戰或四人大亂鬥，將手中的骨牌接到相同點數的一端。兩端都能接時可預覽位置，搶先出完手牌，累積 20 分奪冠。',
+    tags: ['React', 'JavaScript', 'Dominoes', '骨牌', '桌遊', '休閒遊戲'],
+    link: 'https://casual-game-collection-liart.vercel.app/dominoes',
+    image: '/project-previews/dominoes.png',
+    imageFit: 'contain',
+    imageAlt: '骨牌對戰的綠色牌桌與金色標題，下方可選擇雙人對戰或四人大亂鬥',
+    badge: '骨牌對戰',
+    span: 'col-span-1 md:col-span-1 lg:col-span-1',
+    retroBg: 'bg-[#094c40]',
     retroColor: 'text-white',
   },
   {
