@@ -2,9 +2,11 @@ import { bounds, startView, clamp, WIDTH, HEIGHT, PARK_HEIGHT, parkArtwork, land
 import { casinoId, parkLots } from './park/lots';
 import { animatePark } from './park/life';
 
+export type PickAction = 'hover' | 'activate' | 'touch-building';
+
 export function navigate(
   root: HTMLElement, mini: HTMLElement,
-  onPick: (id: string | null, hover?: boolean) => void,
+  onPick: (id: string | null, action: PickAction) => void,
   onMove: () => void,
   onStatus: (status: 'ready'|'flat'|'failed') => void,
   park = false,
@@ -119,6 +121,8 @@ export function navigate(
   }
   const pointers = new Map<number,{x:number;y:number}>();
   let startX=0,startY=0, moved=false, selected='', distance=0;
+  let action: PickAction = 'activate';
+  let shortcut = false;
   const site = (target: EventTarget | null) => (target as Element)?.closest<HTMLElement>('[data-site]')?.dataset.site || '';
   const gap = () => {
     const [a,b] = [...pointers.values()];
@@ -127,12 +131,17 @@ export function navigate(
   root.addEventListener('pointerdown',e => {
     if (e.button!==0) return;
     stop();
-    root.setPointerCapture(e.pointerId);
+    // Let the native link receive a tap. Capture only once it becomes a pan.
+    const link = (e.target as Element).closest('a');
+    if (!link) root.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
     if (pointers.size===1) {
-      startX=e.clientX; startY=e.clientY; moved=false; selected=site(e.target);
+      startX=e.clientX; startY=e.clientY; moved=false; selected=site(e.target); shortcut=!!link;
+      // Pointer capture retargets pointerup to the map. Remember the original
+      // surface so a tap on the text or game count always opens the hall.
+      action=e.pointerType!=='mouse' && e.target instanceof SVGPolygonElement ? 'touch-building' : 'activate';
     } else {
-      distance=gap(); moved=true; onMove();
+      distance=gap(); moved=true; if (!shortcut) onMove();
     }
   },{signal});
   // The map owns pan and pinch. A native fling can swallow the first tap
@@ -148,11 +157,17 @@ export function navigate(
       if (id===hoverId) return;
       hoverId=id;
       clearTimeout(hoverTimer);
-      if (id) hoverTimer=window.setTimeout(() => onPick(id,true),park && id===casinoId ? 125 : 260);
+      if (id) hoverTimer=window.setTimeout(() => onPick(id,'hover'),park && id===casinoId ? 125 : 260);
       return;
     }
     if (!moved && Math.hypot(e.clientX-startX,e.clientY-startY)<6) return;
-    if (!moved) { moved=true; onMove(); }
+    if (!moved) {
+      if (shortcut) root.setPointerCapture(e.pointerId);
+      moved=true;
+      // Keep the original touch target mounted until release so all touchmove
+      // events reach the map, even when the gesture starts on a shortcut.
+      if (!shortcut) onMove();
+    }
     root.dataset.dragging='true';
     const dx=e.clientX-point.x, dy=e.clientY-point.y;
     point.x=e.clientX; point.y=e.clientY;
@@ -169,11 +184,13 @@ export function navigate(
     }
   },{signal});
   function release(e: PointerEvent) {
+    if (e.type==='lostpointercapture' && root.hasPointerCapture(e.pointerId)) return;
     if (!pointers.delete(e.pointerId)) return;
     if (!pointers.size) {
       delete root.dataset.dragging;
-      if (e.type==='pointerup' && !moved && Math.hypot(e.clientX-startX,e.clientY-startY)<6)
-        onPick(selected || null);
+      if (shortcut && moved) onMove();
+      if (e.type==='pointerup' && !shortcut && !moved && Math.hypot(e.clientX-startX,e.clientY-startY)<6)
+        onPick(selected || null,action);
     }
   }
   for (const event of ['pointerup','pointercancel','lostpointercapture'] as const)
@@ -205,6 +222,9 @@ export function navigate(
     if (mini.hasPointerCapture(e.pointerId)) locate(e);
   },{signal});
   return {
+    frameCasino() {
+      paint({...view,x:871,y:1210,zoom:plazaZoom()});
+    },
     focus(lot: Landmark) {
       const zoom = park && lot.project.casino ? plazaZoom() : Math.max(view.zoom,initial(w,h).zoom);
       fly({x:lot.x,y:lot.centerY+(w<680 ? h*.18/zoom : 0),zoom});

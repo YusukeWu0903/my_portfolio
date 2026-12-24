@@ -5,7 +5,37 @@ type Point = { x: number; y: number };
 const arc = [[.195,.03],[.302,.11],[.410,.17],[.505,.275],[.563,.462],[.578,.69]];
 const clamp = (v:number, lo:number, hi:number) => Math.max(lo,Math.min(v,hi));
 
-export function shortcutLayout(count:number, building:Box, pin:Box, mini:Box, w:number,h:number) {
+export function shortcutLayout(count:number, building:Box, pin:Box, mini:Box, w:number,h:number,touch=false) {
+  if(touch) {
+    // Keep both the label and the bottom corners available on short screens.
+    const positions:Point[] = [];
+    const compact = h < 500;
+    const left = compact ? (w < 680 ? 66 : 16) : 10;
+    const right = compact ? mini.left-6 : w-10;
+    const available = right-left;
+    const topSpace = pin.top - 74;
+    const below = Math.max(72,pin.top + pin.height + 10);
+    const bottomSpace = (compact ? h-58 : Math.min(h-164,mini.top-6)) - below;
+    const capacity = (free:number,step:number) => Math.max(0,Math.floor(free/step));
+    let step = clamp(Math.floor(available/6),48,60);
+    const columns = (space:number) => Math.max(1, Math.floor(available/space));
+    while(step>46 && (capacity(topSpace,step)+capacity(bottomSpace,step))*columns(step)<count) step--;
+    const rows = Math.ceil(count/columns(step));
+    const above = bottomSpace>=rows*step && topSpace<rows*step ? 0 : Math.min(rows,capacity(topSpace,step));
+    const arch = rows===1 && !compact ? clamp((above ? topSpace : bottomSpace)-step,0,14) : 0;
+    const x = pin.left + pin.width/2;
+    for(let first=0,row=0;first<count;row++){
+      const n=Math.ceil((count-first)/(rows-row));
+      const start=clamp(x-n*step/2,left,right-n*step);
+      const y=(row<above ? pin.top-10-arch : below)+(row-above+.5)*step;
+      for(let i=0;i<n;i++){
+        const edge=n>1 ? (i*2/(n-1)-1)**2 : 0;
+        positions.push({x:start+(i+.5)*step,y:y+edge*arch});
+      }
+      first+=n;
+    }
+    return {size:step-10,positions,touch,width:w,zone:{left:0,right:w,top:0,bottom:h}};
+  }
   const size = Math.round(56*clamp(Math.min(w/1366,building.width/780),.7,1.12));
   const radius = size/2 + 6;
   const center = building.left + building.width/2;
@@ -50,7 +80,7 @@ export function shortcutLayout(count:number, building:Box, pin:Box, mini:Box, w:
   }
   // The air between roof, buttons and label belongs to the hover region.
   const xs=positions.map(p=>p.x), ys=positions.map(p=>p.y);
-  return { size, positions, width:w, zone:{
+  return { size, positions, touch, width:w, zone:{
     left:Math.min(building.left,pin.left,...xs)-radius,
     right:Math.max(building.left+building.width,pin.left+pin.width,...xs)+radius,
     top:Math.min(building.top,pin.top,...ys)-radius,

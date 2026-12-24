@@ -9,7 +9,7 @@ import { projectAction, projects } from '../data/projects';
 import { creator } from '../data/creator';
 import { useIdleProjectPreview } from '../useIdleProjectPreview';
 import { artwork, colors, categories, HEIGHT, PARK_HEIGHT, parkArtwork, landmarks as previousLots, WIDTH } from './city';
-import { navigate } from './navigation';
+import { navigate, type PickAction } from './navigation';
 import styles from './explore.module.css';
 
 import CasinoShortcuts from './park/CasinoShortcuts';
@@ -92,8 +92,9 @@ export default function Explorer({park = false}: {park?:boolean}) {
   },[park]);
 
   // A landmark passing under a stationary cursor during a tour isn't user input.
-  const onPick = useEffectEvent((id: string|null, hover = false) => {
+  const onPick = useEffectEvent((id: string|null, action: PickAction) => {
     if (hall) return;
+    const hover = action==='hover';
     const casino = park && id===casinoId;
     if (hover && (panel || (selection?.pinned && !casino))) return;
     if (!casino) closeShortcuts();
@@ -101,14 +102,16 @@ export default function Explorer({park = false}: {park?:boolean}) {
     else hold('building',true);
     if (panel || !id) { dismiss(); return; }
     if (casino) {
-      if (!hover) { enterHall(); return; }
+      if (action==='activate') { enterHall(); return; }
+      const touch = action==='touch-building';
       const building = root.current?.querySelector('polygon[data-site="'+id+'"]');
-      const label = root.current?.querySelector('button[data-site="'+id+'"]');
-      if (building && label && mini.current && matchMedia('(any-hover:hover)').matches) {
+      const label = root.current?.querySelector<HTMLButtonElement>('button[data-site="'+id+'"]');
+      if (building && label && mini.current) {
+        if (touch && label.hidden) camera.current?.frameCasino();
         setSelection(null);
         hold('card',false);
         setShortcuts(shortcutLayout(casinoGames.length,building.getBoundingClientRect(),
-          label.getBoundingClientRect(),mini.current.getBoundingClientRect(),window.innerWidth,window.innerHeight));
+          label.getBoundingClientRect(),mini.current.getBoundingClientRect(),window.innerWidth,window.innerHeight,touch));
       }
       return;
     }
@@ -200,6 +203,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
         {park && project.casino && <span className={styles.gameCount}>{casinoGames.length} 款</span>}
         {park && project.id===galleryId && <span className={styles.levels}>{inGallery && active ? floor(active.id)+'F' : galleryFloors.length+' 層'}</span>}
       </button>)}
+      {shortcuts && !hall && !panel && <CasinoShortcuts layout={shortcuts} onClose={closeShortcuts}/>}
     </div>
     <div className={styles.brand}><strong>Y.</strong> YUSUKE <span>/</span> PORTFOLIO</div>
     <div className={styles.tools}>
@@ -268,7 +272,6 @@ export default function Explorer({park = false}: {park?:boolean}) {
         </div>
       </div>
     </article>}
-    {shortcuts && !hall && !panel && <CasinoShortcuts layout={shortcuts} onClose={closeShortcuts}/>}
     {hall && <CasinoHall onExit={exitHall}/>}
     {!ready && !panel && !active && <div className={styles.status} role="status">{status==='failed'
       ? <button onClick={()=>togglePanel('find')}>地圖載入失敗，查看作品索引</button> : '正在走進作品街區…'}</div>}

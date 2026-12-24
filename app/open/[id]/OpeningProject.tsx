@@ -1,49 +1,36 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect } from 'react';
+import styles from './opening.module.css';
 
 type Props = {
   title: string;
   destination: string;
+  icon: string;
+  casino: boolean;
 };
 
-export default function OpeningProject({ title, destination }: Props) {
+export default function OpeningProject({ title, destination, icon, casino }: Props) {
   useEffect(() => {
-    // Let the server-rendered loading message paint before navigating away.
+    // Keep the transition visible only while the next document is loading.
     const timer = window.setTimeout(() => window.location.replace(destination), 350);
     return () => window.clearTimeout(timer);
   }, [destination]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#FFFDF5] px-6 text-black">
-      <section className="w-full max-w-sm text-center" aria-live="polite">
-        <div
-          className="mx-auto mb-6 h-10 w-10 animate-spin rounded-full border-4 border-black/15 border-t-black motion-reduce:animate-none"
-          aria-hidden="true"
-        />
-        <h1 className="text-2xl font-black">正在開啟作品</h1>
-        <p className="mt-2 text-sm font-medium text-neutral-600">{title}</p>
-        <div
-          className="mt-7 h-1.5 overflow-hidden rounded-full bg-black/10"
-          role="progressbar"
-          aria-label={`正在載入${title}`}
-          aria-valuetext="載入中"
-        >
-          <div className="h-full w-1/3 animate-loading-bar rounded-full bg-[#5A35B5] motion-reduce:animate-none" />
+    <main className={styles.screen}>
+      <section className={styles.content}>
+        <div className={styles.emblem} aria-hidden="true">
+          <Image src={icon} alt="" width={88} height={88} unoptimized preload />
         </div>
+        <p className={styles.brand}>{casino ? 'RIVERSIDE' : 'YUSUKE'}</p>
+        <h1>{title}</h1>
+        <div className={styles.track} role="progressbar" aria-label={'正在載入' + title} />
+        <p role="status" className={styles.status}>{casino ? '正在進入遊戲' : '正在開啟作品'}<span aria-hidden="true">…</span></p>
+        <a className={styles.fallback} href={destination}>直接開啟 ↗</a>
+        <noscript><a href={destination}>直接開啟 ↗</a></noscript>
       </section>
-      <style jsx>{`
-        @keyframes loading-bar {
-          from { transform: translateX(-120%); }
-          to { transform: translateX(320%); }
-        }
-        .animate-loading-bar {
-          animation: loading-bar 1.2s ease-in-out infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .animate-loading-bar { width: 100%; transform: none; }
-        }
-      `}</style>
     </main>
   );
 }

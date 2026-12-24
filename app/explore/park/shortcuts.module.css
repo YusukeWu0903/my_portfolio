@@ -1,4 +1,5 @@
 .shortcuts { position:absolute; inset:0; z-index:3; pointer-events:none }
+[data-dragging=true] .shortcuts { opacity:0 }
 .shortcuts a {
   position:absolute; display:block; transform:translate(-50%,-50%); padding:4px;
   pointer-events:auto; border-radius:50%; color:#fff9da;
@@ -29,4 +30,5 @@
 .shortcuts a:is(:hover,:focus-visible) .tip { display:block }
 @keyframes appear { from { transform:translateY(8px) scale(.82); opacity:0 } }
 @media(prefers-reduced-motion:reduce) { .face { animation:none } }
-@media(any-hover:none) { .shortcuts { display:none } }
+.shortcuts[data-touch=true] a:hover .tip { display:none }
+.shortcuts[data-touch=true] a:active .face { transform:scale(.95) }
