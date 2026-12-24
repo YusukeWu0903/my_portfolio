@@ -17,6 +17,13 @@ test('casino and gallery each share one site, extra games never claim vacant lan
     const dominoes = projects.find(p=>p.id==='dominoes');
     assert.equal(dominoes.link,'https://casual-game-collection-liart.vercel.app/dominoes');
     assert.ok(dominoes.casino && dominoes.playable);
+    for (const id of ['teen-patti','seven-up-down','truco']) {
+      const game=projects.find(p=>p.id===id);
+      assert.ok(game?.casino && game.playable);
+      assert.equal(game.link,'https://casual-game-collection-liart.vercel.app/'+id);
+      assert.equal(game.icon,'/project-icons/casino/'+id+'.svg');
+      assert.equal(projects.filter(p=>p.id===id).length,1);
+    }
     const gameCount = projects.filter(p=>p.casino).length;
     for(let n=1;n<=9;n++) projects.push({...dice,id:'game-'+n});
     projects.at(-1).icon=undefined;
