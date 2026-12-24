@@ -98,3 +98,10 @@
   .card[data-gallery=true] .body p{display:none}
   .card[data-gallery=true] .preview{height:16dvh}
 }
+
+
+.gameCount{padding:2px 8px;border-radius:12px;background:#ffe3a9;color:#5c361a;font-size:12px}
+.allGames{font-size:13px;font-weight:700;border-radius:24px;background:#ffe3a9;padding:12px 9px;white-space:nowrap}
+.pin:has(.gameCount){background:#123d34;color:#ffefca;--paper:#123d34;box-shadow:0 0 0 2px #f9cf86,var(--shadow)}
+.pin:has(.gameCount):hover{background:#246151;--paper:#246151}
+@media(max-width:355px){.actions{gap:4px}.actions a,.allGames{padding-inline:6px;font-size:12px}}

@@ -1,8 +1,8 @@
-import { colors, WIDTH, HEIGHT } from '../city';
-import { addedLots, parkLots } from './lots';
+import { WIDTH, HEIGHT } from '../city';
+import { parkLots } from './lots';
 import { route, type Point } from './motion';
 import { pedestrian, cat, rabbit, sparrow } from './sprites';
-import { polygon, streetcar } from './tram';
+import { streetcar } from './tram';
 
 // Foot anchors traced on the paths, excluding the light-rail reservation.
 const walks: [Point[],number,number,number][] = [
@@ -21,23 +21,6 @@ function mask(points:Point[]) {
   points.slice(1).forEach(p=>path.lineTo(...p));
   path.closePath();
   return path;
-}
-
-function extensions(ctx:CanvasRenderingContext2D) {
-  for(const {x,y,project} of addedLots) {
-    ctx.save();ctx.translate(x,y);
-    polygon(ctx,[[-51,19],[0,39],[0,83],[-51,67]],'#b8c7ce');
-    polygon(ctx,[[0,39],[51,19],[51,67],[0,83]],'#fff1d5');
-    polygon(ctx,[[-51,19],[0,0],[51,19],[0,39]],colors[project.category]);
-    for(let i=0;i<3;i++) {
-      const a=5+i*15, b=44-i*5;
-      polygon(ctx,[[a,b],[a+11,b-4],[a+11,b+14],[a,b+18]],'#56738b');
-      polygon(ctx,[[-a,b],[-a-11,b-4],[-a-11,b+14],[-a,b+18]],'#496178');
-    }
-    polygon(ctx,[[2,39],[53,18],[57,24],[6,45]],'#fff4d2');
-    polygon(ctx,[[20,52],[34,47],[34,72],[20,77]],'#70574b');
-    ctx.restore();
-  }
 }
 
 export function animatePark(canvas:HTMLCanvasElement) {
@@ -61,7 +44,6 @@ export function animatePark(canvas:HTMLCanvasElement) {
   const river=route([[498,1010],[868,844]],20,1);
   function draw(t:number) {
     ctx.clearRect(0,0,WIDTH,HEIGHT);
-    extensions(ctx);
     streetcar(ctx,t,masks);
     for (const walk of walkers) walk(t);
     cat(ctx,kitty(t+2),t);

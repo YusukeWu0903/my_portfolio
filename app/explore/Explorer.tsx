@@ -12,7 +12,8 @@ import { artwork, colors, categories, HEIGHT, landmarks as previousLots, WIDTH }
 import { navigate } from './navigation';
 import styles from './explore.module.css';
 
-import { galleryFloors, galleryId, galleryName, parkLots, parkSiteId, parkTourIds } from './park/lots';
+import CasinoHall from './park/CasinoHall';
+import { casinoGames, casinoId, casinoName, galleryFloors, galleryId, galleryName, parkLots, parkSiteId, parkTourIds } from './park/lots';
 const oldIds = previousLots.map(lot => lot.project.id);
 type Status = 'loading' | 'ready' | 'flat' | 'failed';
 
@@ -26,6 +27,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
   const camera = useRef<ReturnType<typeof navigate> | null>(null);
   const [status,setStatus] = useState<Status>('loading');
   const [panel,setPanel] = useState<'menu'|'find'|null>(null);
+  const [hall,setHall] = useState(false);
   const [query,setQuery] = useState('');
   const [selection,setSelection] = useState<{id:string; pinned:boolean; left:boolean} | null>(null);
   const [tour,setTour] = useState(true);
@@ -37,6 +39,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
   const ready = status==='ready'||status==='flat';
   const results = projects.filter(project =>
     [project.title,project.id,categories[project.category],...project.tags,
+      project.casino ? casinoName+' 賭場 休閒博弈' : '',
       floor(project.id) ? galleryName+' 角色館 動態立繪 '+floor(project.id)+'F' : '']
       .join(' ').toLowerCase().includes(query.trim().toLowerCase()));
 
@@ -47,7 +50,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
     setPanel(null);
   }
   const {hold,recordActivity} = useIdleProjectPreview(tourIds,
-    ready && tour && !welcome && !panel && !selection?.pinned,
+    ready && !hall && tour && !welcome && !panel && !selection?.pinned,
     id => reveal(id,false));
 
   function dismiss() {
@@ -57,12 +60,39 @@ export default function Explorer({park = false}: {park?:boolean}) {
     hold('building',false);
     recordActivity();
   }
+  function enterHall() {
+    camera.current?.stop();
+    dismiss();
+    window.history.pushState({casinoHall:true}, '', '#casino');
+    setHall(true);
+  }
+  function exitHall() {
+    if (window.history.state?.casinoHall) window.history.back();
+    else {
+      window.history.replaceState(null, '', window.location.pathname+window.location.search);
+      setHall(false);
+    }
+  }
+  useEffect(() => {
+    if (!park) return;
+    const sync = () => setHall(window.location.hash==='#casino');
+    window.addEventListener('popstate',sync);
+    const initial = requestAnimationFrame(sync);
+    return () => { cancelAnimationFrame(initial); window.removeEventListener('popstate',sync); };
+  },[park]);
+
   // A landmark passing under a stationary cursor during a tour isn't user input.
   const onPick = useEffectEvent((id: string|null, hover = false) => {
+    if (hall) return;
     if (hover && (selection?.pinned || panel)) return;
     if (!hover) camera.current?.stop();
     else hold('building',true);
     if (panel || !id) { dismiss(); return; }
+    if (park && id===casinoId) {
+      if (!hover) enterHall();
+      else { setSelection(null); hold('card',false); }
+      return;
+    }
     if (inGallery && id===galleryId && active) {
       if (!hover) setSelection({id:active.id, pinned:true, left:!!selection?.left});
       return;
@@ -111,7 +141,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
 
   return <main id="projects" className={styles.page} data-renderer={status}
     onPointerDownCapture={() => { hold('drag',true); recordActivity(); }}
-    onKeyDown={e => { if (e.key==='Escape') { camera.current?.stop(); dismiss(); } }}
+    onKeyDown={e => { if (!hall && e.key==='Escape') { camera.current?.stop(); dismiss(); } }}
     onFocusCapture={e => hold('keyboard',e.target.matches(':focus-visible'))}
     onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget)) hold('keyboard',false); }}>
     <div className={styles.map} ref={root} tabIndex={0} role="region" aria-label="城市地圖，可拖曳或使用方向鍵移動"
@@ -146,8 +176,9 @@ export default function Explorer({park = false}: {park?:boolean}) {
       </div>}
       {landmarks.map(({project,name}) => <button key={project.id} type="button" data-site={project.id}
         className={styles.pin} aria-pressed={project.id===activeSite}
-        onClick={e => { if (e.detail===0) reveal(project.id,true); }}>
+        onClick={e => { if (e.detail===0) { if (park && project.casino) enterHall(); else reveal(project.id,true); } }}>
         <i style={{background:colors[project.category]}}/>{name}
+        {park && project.casino && <span className={styles.gameCount}>{casinoGames.length} 款</span>}
         {park && project.id===galleryId && <span className={styles.levels}>{inGallery && active ? floor(active.id)+'F' : galleryFloors.length+' 層'}</span>}
       </button>)}
     </div>
@@ -194,7 +225,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
     <button className={styles.tour} aria-label={tour?'暫停自動導覽':'開啟自動導覽'} title={tour?'暫停自動導覽':'開啟自動導覽'} onClick={toggleTour}>
       {welcome ? <><Hand size={18}/>{park?'拖曳探索公園':'拖曳探索城市'}</> : <>{tour?<Pause size={15} fill="currentColor"/>:<Play size={15} fill="currentColor"/>}{tour?'暫停導覽':'開啟導覽'}</>}
     </button>
-    {active && <article className={styles.card} data-gallery={inGallery} data-left={selection?.left} data-south={activeSite==='water-sort'||activeSite==='eris'||activeSite==='space-crash'} aria-label={active.title+'作品卡片'}
+    {active && <article className={styles.card} data-gallery={inGallery} data-left={selection?.left} data-south={activeSite==='water-sort'||activeSite==='eris'||!!active.casino} aria-label={active.title+'作品卡片'}
       onPointerMove={() => hold('card',true)} onPointerLeave={() => hold('card',false)}>
       <div className={styles.preview} data-paper={active.id==='print-ledger'}>
         <Image key={active.id} src={active.image} fill sizes="(max-width: 680px) 95vw, 330px" alt={active.imageAlt}
@@ -212,11 +243,13 @@ export default function Explorer({park = false}: {park?:boolean}) {
         <h2>{active.title}</h2>
         <p>{active.description}</p>
         <div className={styles.actions}>
+          {park && active.casino && <button className={styles.allGames} onClick={enterHall}>全部遊戲</button>}
           {active.caseStudy && <Link href={active.caseStudy}>專案介紹</Link>}
           <a href={'/open/'+active.id} target="_blank" rel="noopener noreferrer">{projectAction(active)} <ArrowUpRight size={15}/></a>
         </div>
       </div>
     </article>}
+    {hall && <CasinoHall onExit={exitHall}/>}
     {!ready && !panel && !active && <div className={styles.status} role="status">{status==='failed'
       ? <button onClick={()=>togglePanel('find')}>地圖載入失敗，查看作品索引</button> : '正在走進作品街區…'}</div>}
   </main>;

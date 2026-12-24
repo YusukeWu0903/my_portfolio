@@ -14,6 +14,7 @@ export type PortfolioProject = {
   tags: string[];
   link: string;
   playable?: boolean;
+  casino?: { name: string; tagline: string };
   desktopDownload?: string;
   desktopVersion?: string;
   image: string;
@@ -87,6 +88,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'fruit-slot',
+    casino: { name: '復古水果盤', tagline: '四排轉輪，40 條支付線' },
     icon: '/project-icons/fruit-slot.png',
     title: '復古水果盤 · Unity 6',
     category: 'games',
@@ -189,6 +191,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'space-crash',
+    casino: { name: '天空衝刺', tagline: '雙注起飛，掌握收回時機' },
     title: 'Space Crash · 天空衝刺',
     category: 'games',
     cityDistrict: 'expansion',
@@ -207,6 +210,7 @@ export const projects: PortfolioProject[] = [
   },
   {
     id: 'loteria',
+    casino: { name: '墨西哥賓果', tagline: '跟著翻牌，搶先連成一線' },
     title: 'Lotería · 墨西哥賓果',
     category: 'games',
     cityDistrict: 'expansion',
@@ -221,6 +225,25 @@ export const projects: PortfolioProject[] = [
     badge: '圖卡賓果',
     span: 'col-span-1 md:col-span-1 lg:col-span-1',
     retroBg: 'bg-[#0A6157]',
+    retroColor: 'text-white',
+  },
+  {
+    id: 'jhandi-munda',
+    title: 'Jhandi Munda · 六骰圖案',
+    casino: { name: '六骰圖案', tagline: '挑選圖案，看六顆骰子逐一揭曉' },
+    category: 'games',
+    cityDistrict: 'expansion',
+    citySlot: 4,
+    playable: true,
+    description: '在四種房間中用虛擬點數挑選圖案，觀察獎勵區和六顆骰子逐一揭曉。支援繁中、西語、葡語與最近 20 局的紀錄回顧。',
+    tags: ['JavaScript', 'SVG', '骰子', '虛擬點數', '休閒遊戲'],
+    link: 'https://casual-game-collection-liart.vercel.app/jhandi-munda',
+    image: '/project-previews/jhandi-munda.png',
+    imageFit: 'contain',
+    imageAlt: '六骰圖案的孔雀綠牌桌、金色骰盤與六種圖案',
+    badge: '六骰挑戰',
+    span: 'col-span-1 md:col-span-1 lg:col-span-1',
+    retroBg: 'bg-[#075A50]',
     retroColor: 'text-white',
   },
   {
