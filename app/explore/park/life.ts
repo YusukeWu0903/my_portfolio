@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT } from '../city';
+import { WIDTH, PARK_HEIGHT } from '../city';
 import { parkLots } from './lots';
 import { route, type Point } from './motion';
 import { pedestrian, cat, rabbit, sparrow } from './sprites';
@@ -12,11 +12,14 @@ const walks: [Point[],number,number,number][] = [
   [[[1290,283],[1262,304],[1228,302],[1175,291],[1122,287],[1061,294],[1022,310],[987,336]],20,3,3],
   [[[214,935],[241,947],[286,950],[320,943],[347,923],[359,896],[347,875]],18,2.4,1],
   [[[240,274],[276,289],[323,284],[365,262],[408,251],[448,259],[479,279]],19,2.2,8],
+  [[[1129,848],[1152,881],[1167,930],[1163,955],[1147,976],[1092,1005],[1048,1029],[1031,1051]],20,2,3],
+  [[[777,1344],[824,1344],[802,1358],[762,1375],[731,1403],[749,1436],[797,1459],[869,1471],[932,1461],[978,1444]],21,2.8,7],
+  [[[1017,1344],[1055,1341],[1091,1340],[1147,1334],[1186,1327],[1231,1306]],18,3.6,0],
 
 ];
 function mask(points:Point[]) {
   const path=new Path2D();
-  path.rect(0,0,WIDTH,HEIGHT);
+  path.rect(0,0,WIDTH,PARK_HEIGHT);
   path.moveTo(...points[0]);
   points.slice(1).forEach(p=>path.lineTo(...p));
   path.closePath();
@@ -43,12 +46,20 @@ export function animatePark(canvas:HTMLCanvasElement) {
   const bunny=route([[740,448],[760,454],[789,447],[809,433],[785,427],[766,432]],24,3.6);
   const river=route([[498,1010],[868,844]],20,1);
   function draw(t:number) {
-    ctx.clearRect(0,0,WIDTH,HEIGHT);
+    ctx.clearRect(0,0,WIDTH,PARK_HEIGHT);
     streetcar(ctx,t,masks);
     for (const walk of walkers) walk(t);
     cat(ctx,kitty(t+2),t);
     rabbit(ctx,bunny(t+1),t);
     sparrow(ctx,t);
+    // Short glints following the two tiers of the plaza fountain.
+    for(let i=0;i<25;i++){
+      const u=(t*1.55+i*.314)%1, side=i%2?1:-1;
+      const x=871+side*(i%3===0?8:24)*u;
+      const y=(i%3===0?1342:1367)-28*u*(1-u)+u*u*21;
+      ctx.fillStyle=i%3===0?'#ffffff':'#d2ffff';
+      ctx.fillRect(Math.round(x),Math.round(y),2,3);
+    }
     // Light skims the river below the footbridge.
     for(let i=0;i<56;i++){
       const p = river(i*.789);

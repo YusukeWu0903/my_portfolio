@@ -1,4 +1,4 @@
-import { bounds, startView, clamp, WIDTH, HEIGHT, landmarks as previousLots, artwork, type View, type Landmark } from './city';
+import { bounds, startView, clamp, WIDTH, HEIGHT, PARK_HEIGHT, parkArtwork, landmarks as previousLots, artwork, type View, type Landmark } from './city';
 import { parkLots } from './park/lots';
 import { animatePark } from './park/life';
 
@@ -10,23 +10,29 @@ export function navigate(
   park = false,
 ) {
   const landmarks = park ? parkLots : previousLots;
+  const height = park ? PARK_HEIGHT : HEIGHT;
   const canvas = root.querySelector('canvas')!;
   const actors = root.querySelector<HTMLElement>('[data-life]');
   let stopLife: (() => void) | undefined;
   function initial(w: number, h: number) {
     if (!park) return startView(w,h);
-    return bounds({ x:w<680 ? 743 : 748, y:502, zoom:Math.max(w/1074, h/728, .91) },w,h);
+    return bounds({ x:w<680 ? 743 : 748, y:502, zoom:Math.max(w/1074, h/728, .91) },w,h,height);
   }
   const plane = root.querySelector<HTMLElement>('[data-street]')!;
   const labels = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-site]'));
   const viewport = mini.querySelector('rect')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let w = root.clientWidth, h = root.clientHeight, view = initial(w,h);
+  // Frame both wings and the fountain. Keep the entrance readable on phones.
+  const plazaZoom = () => Math.max(w/1290,h/1180);
+  if (park && location.hash==='#riverside') {
+    view = bounds({x:871,y:1210,zoom:plazaZoom()},w,h,height);
+  }
   let scene: ReturnType<typeof import('./scene').createScene> = null;
   let disposed = false, frame = 0, hoverTimer = 0, hoverId = '';
   let nextView: View | null = null;
   function paint(next: View) {
-    view = bounds(next,w,h);
+    view = bounds(next,w,h,height);
     const {x,y,zoom} = view;
     const left = w/2 - x*zoom, top = h/2 - y*zoom;
     plane.style.transform = `translate3d(${left}px,${top}px,0) scale(${zoom})`;
@@ -41,7 +47,7 @@ export function navigate(
       const edge = button.offsetWidth/2+7;
       const anchor = clamp(px,edge,w-edge);
       const ceiling = px < 310 || px > w-184 ? 120 : 63;
-      const floor = anchor < 95 && w < 680 ? h-178 : anchor > w-164 ? h-(w < 680 ? 104 : 160) : h-20;
+      const floor = anchor < 95 && w < 680 ? h-178 : anchor > w-164 ? h-(w < 680 ? 132 : 216) : h-20;
       const yPos = clamp(py, ceiling, Math.max(ceiling, floor));
       button.style.transform = `translate3d(${anchor}px,${yPos}px,0) translate(-50%,-100%)`;
     });
@@ -59,7 +65,7 @@ export function navigate(
   }
   function fly(next: View) {
     stop();
-    const from = view, to = bounds(next,w,h);
+    const from = view, to = bounds(next,w,h,height);
     if (reduced.matches) return paint(to);
     nextView = to;
     const start = performance.now();
@@ -74,7 +80,7 @@ export function navigate(
   }
   const image = new Image();
   function fallback() { canvas.hidden = true; onStatus('flat'); }
-  image.src = park ? '/explore/park.png' : artwork;
+  image.src = park ? parkArtwork : artwork;
   image.decode().then(async () => {
     if (disposed) return;
     plane.style.backgroundImage = `url("${image.src}")`;
@@ -107,7 +113,7 @@ export function navigate(
   paint(view);
   function zoomAt(factor: number, px=w/2, py=h/2) {
     const base = nextView ?? view;
-    const zoom = bounds({...base,zoom:base.zoom*factor},w,h).zoom;
+    const zoom = bounds({...base,zoom:base.zoom*factor},w,h,height).zoom;
     const delta = 1/base.zoom-1/zoom;
     fly({ x:base.x+(px-w/2)*delta, y:base.y+(py-h/2)*delta, zoom });
   }
@@ -148,7 +154,7 @@ export function navigate(
     if (pointers.size===2) {
       const [a,b] = [...pointers.values()];
       const nextDistance = gap();
-      const zoom = bounds({...view,zoom:view.zoom*nextDistance/distance},w,h).zoom;
+      const zoom = bounds({...view,zoom:view.zoom*nextDistance/distance},w,h,height).zoom;
       const delta = 1/view.zoom-1/zoom;
       paint({x:view.x+((a.x+b.x-w)/2)*delta-dx/(2*view.zoom),
         y:view.y+((a.y+b.y-h)/2)*delta-dy/(2*view.zoom),zoom});
@@ -184,7 +190,7 @@ export function navigate(
   },{signal});
   function locate(e: PointerEvent) {
     const box = mini.getBoundingClientRect();
-    paint({...view,x:WIDTH*(e.clientX-box.left)/box.width,y:HEIGHT*(e.clientY-box.top)/box.height});
+    paint({...view,x:WIDTH*(e.clientX-box.left)/box.width,y:height*(e.clientY-box.top)/box.height});
   }
   mini.addEventListener('pointerdown',e => {
     if (e.button!==0) return;
@@ -195,7 +201,7 @@ export function navigate(
   },{signal});
   return {
     focus(lot: Landmark) {
-      const zoom = Math.max(view.zoom,initial(w,h).zoom);
+      const zoom = park && lot.project.casino ? plazaZoom() : Math.max(view.zoom,initial(w,h).zoom);
       fly({x:lot.x,y:lot.centerY+(w<680 ? h*.18/zoom : 0),zoom});
     },
     home() { onMove(); fly(initial(w,h)); },

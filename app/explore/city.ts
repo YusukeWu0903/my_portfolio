@@ -2,6 +2,8 @@ import { projects } from '../data/projects';
 
 export const WIDTH = 1536;
 export const HEIGHT = 1024;
+export const PARK_HEIGHT = 1536;
+export const parkArtwork = '/explore/riverside.png';
 export const artwork = '/explore/district.png';
 export const colors = { games: '#ee753b', tools: '#079797', art: '#aa60ca' };
 export const categories = { games: '遊戲開發', tools: '工具開發', art: '互動美術' };
@@ -29,11 +31,11 @@ export const landmarks = projects.flatMap(project => {
 export type Landmark = typeof landmarks[number];
 export const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(x, max));
 export type View = { x: number; y: number; zoom: number };
-export function bounds(view: View, w: number, h: number) {
-  const min = Math.max(w / WIDTH, h / HEIGHT);
+export function bounds(view: View, w: number, h: number, height = HEIGHT) {
+  const min = Math.max(w / WIDTH, h / height);
   const zoom = clamp(view.zoom, min, Math.max(3.4, min * 2));
   const halfW = w / zoom / 2, halfH = h / zoom / 2;
-  return { x: clamp(view.x, halfW, WIDTH - halfW), y: clamp(view.y, halfH, HEIGHT - halfH), zoom };
+  return { x: clamp(view.x, halfW, WIDTH - halfW), y: clamp(view.y, halfH, height - halfH), zoom };
 }
 export function startView(w: number, h: number) {
   return bounds({ x: w < 660 ? 663 : 754, y: 456, zoom: Math.max(w / 1050, h / 718, 0.98) }, w, h);

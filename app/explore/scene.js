@@ -1,5 +1,5 @@
 import * as THREE from '../../public/portfolio-city/vendor/three.module.js';
-import { WIDTH, HEIGHT } from './city';
+import { WIDTH, HEIGHT, PARK_HEIGHT } from './city';
 
 // An orthographic, fixed-angle stage. Z on the ground projects to 0.6 screen
 // units, elevation to -0.8. Invert that projection when draping the illustration.
@@ -7,18 +7,18 @@ function position(x, y, elevation) {
   return [x, elevation, (y + 0.8 * elevation) / 0.6];
 }
 
-function cityModel(texture, landmarks) {
+function cityModel(texture, landmarks, height) {
   const vertices = [], uvs = [], indices = [];
   function surface(points, lift) {
     const offset = vertices.length / 3;
     for (const [x,y] of points) {
       vertices.push(...position(x, y, lift(y)));
-      uvs.push(x / WIDTH, 1 - y / HEIGHT);
+      uvs.push(x / WIDTH, 1 - y / height);
     }
     THREE.ShapeUtils.triangulateShape(points.map(([x,y]) => new THREE.Vector2(x,y)), [])
       .forEach(face => indices.push(...face.map(i => i + offset)));
   }
-  surface([[0,0],[WIDTH,0],[WIDTH,HEIGHT],[0,HEIGHT]], () => 0);
+  surface([[0,0],[WIDTH,0],[WIDTH,height],[0,height]], () => 0);
   for (const {shape, y, centerY} of landmarks) {
     const foot = centerY * 2 - y;
     surface(shape, screenY => 1 + (foot - screenY) * .94);
@@ -91,7 +91,7 @@ export function createScene(canvas, image, park, landmarks) {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.magFilter = THREE.NearestFilter;
   texture.needsUpdate = true;
-  const buildings = cityModel(texture, landmarks);
+  const buildings = cityModel(texture, landmarks, park ? PARK_HEIGHT : HEIGHT);
   const fx = park ? null : atmosphere();
   scene.add(buildings);
   if (fx) scene.add(fx.mesh);

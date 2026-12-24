@@ -105,3 +105,8 @@
 .pin:has(.gameCount){background:#123d34;color:#ffefca;--paper:#123d34;box-shadow:0 0 0 2px #f9cf86,var(--shadow)}
 .pin:has(.gameCount):hover{background:#246151;--paper:#246151}
 @media(max-width:355px){.actions{gap:4px}.actions a,.allGames{padding-inline:6px;font-size:12px}}
+
+@media(max-width:370px){
+  .mini{width:86px}
+  .tour{left:calc(50% - 18px);font-size:11px;gap:4px;padding:12px 8px}
+}

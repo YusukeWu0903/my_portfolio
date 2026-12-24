@@ -8,7 +8,7 @@ import { ArrowUpRight, Check, Crosshair, Hand, LayoutGrid, Menu, Minus, Pause, P
 import { projectAction, projects } from '../data/projects';
 import { creator } from '../data/creator';
 import { useIdleProjectPreview } from '../useIdleProjectPreview';
-import { artwork, colors, categories, HEIGHT, landmarks as previousLots, WIDTH } from './city';
+import { artwork, colors, categories, HEIGHT, PARK_HEIGHT, parkArtwork, landmarks as previousLots, WIDTH } from './city';
 import { navigate } from './navigation';
 import styles from './explore.module.css';
 
@@ -18,7 +18,8 @@ const oldIds = previousLots.map(lot => lot.project.id);
 type Status = 'loading' | 'ready' | 'flat' | 'failed';
 
 export default function Explorer({park = false}: {park?:boolean}) {
-  preload(park ? '/explore/park.png' : artwork, { as: 'image', fetchPriority: 'high' });
+  const height = park ? PARK_HEIGHT : HEIGHT;
+  preload(park ? parkArtwork : artwork, { as: 'image', fetchPriority: 'high' });
   const landmarks = park ? parkLots : previousLots;
   const tourIds = park ? parkTourIds : oldIds;
   const siteId = (id: string) => park ? parkSiteId(id) : id;
@@ -77,7 +78,10 @@ export default function Explorer({park = false}: {park?:boolean}) {
     if (!park) return;
     const sync = () => setHall(window.location.hash==='#casino');
     window.addEventListener('popstate',sync);
-    const initial = requestAnimationFrame(sync);
+    const initial = requestAnimationFrame(() => {
+      if (window.location.hash==='#riverside') { setTour(false); setWelcome(false); }
+      sync();
+    });
     return () => { cancelAnimationFrame(initial); window.removeEventListener('popstate',sync); };
   },[park]);
 
@@ -147,15 +151,15 @@ export default function Explorer({park = false}: {park?:boolean}) {
     <div className={styles.map} ref={root} tabIndex={0} role="region" aria-label="城市地圖，可拖曳或使用方向鍵移動"
 
       onPointerOut={e => { if ((e.target as Element).closest('[data-site]')) hold('building',false); }}>
-      <div data-street="" className={styles.street} style={{width:WIDTH,height:HEIGHT}}>
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+      <div data-street="" className={styles.street} style={{width:WIDTH,height}}>
+        <svg viewBox={`0 0 ${WIDTH} ${height}`} aria-hidden="true">
           {landmarks.map(({project,shape}) => <polygon key={project.id} data-site={project.id}
             points={shape.map(p=>p.join(',')).join(' ')} />)}
         </svg>
       </div>
       <canvas aria-hidden="true" hidden />
-      {park && <div className={styles.actors} data-life="" style={{width:WIDTH,height:HEIGHT}} aria-hidden="true">
-        <canvas width={WIDTH} height={HEIGHT} />
+      {park && <div className={styles.actors} data-life="" style={{width:WIDTH,height}} aria-hidden="true">
+        <canvas width={WIDTH} height={height} />
         <svg className={styles.pressSign} viewBox="0 0 80 72">
           <g transform="translate(4 0) skewY(8)" stroke="#49243b" strokeWidth="2" strokeLinejoin="round">
             <rect x="13" y="6" width="48" height="51" rx="4" fill="#924858"/>
@@ -208,18 +212,18 @@ export default function Explorer({park = false}: {park?:boolean}) {
       <button title="縮小" aria-label="縮小" onClick={() => camera.current?.zoom(1/1.28)}><Minus/></button>
       <button title="回到中央廣場" aria-label="回到中央廣場" onClick={() => camera.current?.home()}><Crosshair/></button>
     </div>
-    <div className={styles.mini} ref={mini} title="拖曳小地圖快速定位">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-label="小地圖" role="img">
+    <div className={styles.mini} style={{aspectRatio:WIDTH/height}} ref={mini} title="拖曳小地圖快速定位">
+      <svg viewBox={`0 0 ${WIDTH} ${height}`} aria-label="小地圖" role="img">
         {park ? <>
-          <path fill="#82b6b8" d="M424 1024L1536 509V595L645 1024Z"/>
-          <path stroke="#eee9d9" strokeWidth="31" fill="none" d="M0 566L1394 0M118 515L363 858M1107 835L913 735L1160 593L1307 305L1040 293M189 288L432 255L534 303M387 534L658 602L842 469L928 557L1064 481M460 750L642 732L750 732L907 702"/>
+          <path fill="#82b6b8" d="M0 1230L1536 527V612L0 1338Z"/>
+          <path stroke="#eee9d9" strokeWidth="31" fill="none" d="M0 566L1394 0M118 515L363 858M1107 835L913 735L1160 593L1307 305L1040 293M189 288L432 255L534 303M387 534L658 602L842 469L928 557L1064 481M460 750L642 732L750 732L907 702M1127 846Q1240 959 1040 1030L1090 1240L875 1405"/>
         </> : <><path fill="#82b6b8" d="M1536 457L1190 565L1010 680L745 823L680 1024H771L821 884L1142 704L1333 579L1536 507Z"/>
         <g stroke="#eee9d9" strokeWidth="37" fill="none">
           <path d="M-10 381L433 188L364 -20M-10 708L564 520L862 479L1120 -10M188 1040L413 815L872 581L1520 270M60 -20L835 346L1316 144L1536 54M118 278L490 544L720 856L1195 1040M1508 995L1353 690L965 555L720 487L453 710M749 0L831 209L1480 332"/>
         </g></>}
         <rect fill="#fff9da4a" stroke="#fffef7" strokeWidth="22" rx="30"/>
         {landmarks.map(({project,x,centerY}) => <circle key={project.id} cx={x} cy={centerY}
-          r={activeSite===project.id?59:39} fill={colors[project.category]} stroke="white" strokeWidth="15"/>)}
+          r={activeSite===project.id?59:39} fill={park && project.casino?'#f9bc42':colors[project.category]} stroke="white" strokeWidth="15"/>)}
       </svg>
     </div>
     <button className={styles.tour} aria-label={tour?'暫停自動導覽':'開啟自動導覽'} title={tour?'暫停自動導覽':'開啟自動導覽'} onClick={toggleTour}>
