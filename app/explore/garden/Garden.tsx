@@ -1,0 +1,193 @@
+'use client';
+
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import Link from 'next/link';
+import LayoutLink from '../../LayoutLink';
+import Image from 'next/image';
+import { Plus,Minus,RotateCw,RotateCcw,Map,LocateFixed,Search,X,Menu,Pause,Play,ArrowUpRight,Volume2,VolumeX,LoaderCircle } from 'lucide-react';
+import {projects,projectAction} from '../../data/projects';
+import {creator} from '../../data/creator';
+import {casinoGames,casinoId,galleryFloors,galleryId,parkSiteId,shortcutIcon} from '../park/lots';
+import CasinoHall from '../park/CasinoHall';
+import {useIdleProjectPreview} from '../../useIdleProjectPreview';
+import QuayTour from '../quay/QuayTour';
+import QuayPostcard from '../quay/QuayPostcard';
+import {useQuayAudio} from '../quay/useQuayAudio';
+import css from './garden.module.css';
+
+const names:Record<string,string>={'material-library':'影音素材庫',pivotlens:'選股 App','print-ledger':'印務帳本','visual-novel':'視覺小說','hex-grid':'Hex Grid',variety:'綜藝攝影棚',miffy:'角色立繪館','fruit-slot':'河畔娛樂城'};
+const list=projects.filter(p=>names[parkSiteId(p.id)]);
+const index=list.map(project=>{
+ const floor=galleryFloors.findIndex(f=>f.id===project.id)+1;
+ const keywords=[project.title,project.id,...project.tags,names[parkSiteId(project.id)],
+   project.casino?'賭場 休閒博弈':'',floor?'角色館 動態立繪 '+floor+'F':''];
+ return {project,keywords:keywords.join(' ').toLowerCase()};
+});
+const ids=list.map(p=>p.id);
+const districts:[string,number,number][]=[['工具園區',-25,-17],['遊戲開發',25,-7],['互動美術',-21,18],['娛樂城',17,18]];
+type Camera=ReturnType<typeof import('./view').start>;
+
+export default function Garden({refined=false,quay=false}:{refined?:boolean,quay?:boolean}){
+ const canvas=useRef<HTMLCanvasElement>(null),layer=useRef<HTMLDivElement>(null),cam=useRef<Camera|null>(null);
+ const [status,ready]=useState('正在走進中央公園…');
+ const [choice,select]=useState(''),[panel,setPanel]=useState(''),[q,query]=useState('');
+ const [tourReset,resetTour]=useState(0);
+ const [tour,setTour]=useState(false),[pinned,pin]=useState(false);
+ const [cardLeft,setCardLeft]=useState(false);
+ const {active:audible,pending,error,toggle,play}=useQuayAudio(quay);
+ const audioLabel=pending?'取消載入聲音':audible?'關閉音樂與音效':'開啟音樂與音效';
+ const arrival=useEffectEvent(()=>play('bell'));
+ const project=list.find(p=>p.id===choice);
+ const site=parkSiteId(choice);
+ const hoverTimer=useRef<ReturnType<typeof setTimeout> | null>(null);
+ function cancelHover(){
+   if(hoverTimer.current!==null)clearTimeout(hoverTimer.current);
+   hoverTimer.current=null;
+ }
+ useEffect(()=>cancelHover,[]);
+ const clear=()=>{cancelHover();select('');setPanel('');pin(false)};
+ const dismiss=useEffectEvent((reason?:string)=>{
+   if(panel==='hall'||(reason==='resize'&&(panel==='find'||panel==='menu')))return;
+   clear();
+ });
+ function enterHall(){
+   clear();
+   if(quay&&location.hash!=='#casino')history.pushState({casinoHall:true},'','#casino');
+   setPanel('hall');
+ }
+ function exitHall(){
+   if(quay&&history.state?.casinoHall){history.back();return}
+   if(quay&&location.hash==='#casino')history.replaceState(null,'',location.pathname+location.search);
+   clear();
+ }
+ const syncLocation=useEffectEvent(()=>{
+   if(location.hash==='#riverside'){
+     location.replace('/explore/park'+location.search+'#riverside');
+   }else if(location.hash==='#casino'){
+     clear();setPanel('hall');
+   }else if(panel==='hall')clear();
+ });
+ useEffect(()=>{
+   if(!quay)return;
+   const sync=()=>syncLocation();
+   sync();
+   window.addEventListener('popstate',sync);
+   window.addEventListener('hashchange',sync);
+   return ()=>{
+     window.removeEventListener('popstate',sync);
+     window.removeEventListener('hashchange',sync);
+   };
+ },[quay]);
+ function preview(id:string,centred=false){
+   if(quay){
+     const lot=parkSiteId(id);
+     const rect=layer.current?.querySelector<HTMLElement>('[data-lot="'+lot+'"]')?.getBoundingClientRect();
+     setCardLeft(!centred&&rect?.width ? rect.left+rect.width/2>innerWidth/2 : ['visual-novel','hex-grid','variety','fruit-slot'].includes(lot));
+     if(id!==choice)play('flip');
+   }
+   select(id);
+ }
+ function pick(id:string,how:string){
+   cancelHover();
+   if(!id)return;
+   if(how==='hover'&&(pinned||panel==='hall'||panel==='find'||panel==='menu'))return;
+   // A mouse crossing the map to reach a card should not flip every venue on the way.
+   if(quay&&how==='hover'){
+     if(id===site||(id===casinoId&&panel==='games'))return;
+     hoverTimer.current=setTimeout(()=>showLot(id,how),choice||panel?220:85);
+     return;
+   }
+   showLot(id,how);
+ }
+ function showLot(id:string,how:string){
+   if(id===casinoId&&how==='click'){play('click');enterHall();return}
+   clear();
+   if(id===casinoId){
+     if(panel!=='games')play('flip');
+     setPanel('games');pin(how==='tap');return
+   }
+   preview(id);pin(how!=='hover');
+ }
+ const handlePick=useEffectEvent(pick);
+ const {recordActivity,hold}=useIdleProjectPreview(ids,tour&&!status&&!pinned&&!panel,id=>{
+   preview(id,true);focusLot(id);
+ },parkSiteId);
+ function focusLot(id:string){
+   const key=parkSiteId(id);
+   const el=layer.current?.querySelector<HTMLElement>('[data-lot="'+key+'"]');
+   if(!el)return;
+   cam.current?.focus(Number(el.dataset.x),Number(el.dataset.z)+(innerWidth<760?5:0),1.55)
+ }
+ useEffect(()=>{
+   if(quay&&location.hash==='#riverside')return;
+   let active=true;
+   Promise.all([import('./view'),import('./model'),quay?import('../quay/district').then(m=>m.load()):refined?import('../promenade/details').then(m=>m.load()):null]).then(([{start},{lots},art])=>{
+     if(!active){art?.dispose();return}
+     for(const lot of lots){
+       const el=layer.current!.querySelector<HTMLElement>('[data-lot="'+lot.id+'"]')!;
+       el.dataset.x=String(lot.x);el.dataset.z=String(lot.z)
+     }
+     cam.current=start(canvas.current!,layer.current!,handlePick,dismiss,art,arrival);ready('');
+   }).catch(err=>{console.error(err);if(active)ready('無法啟動 3D 地圖，請開啟硬體加速或返回原版')});
+   return ()=>{active=false;cam.current?.dispose();cam.current=null}
+ },[refined,quay]);
+ function open(next:string){clear();query('');setPanel(panel===next?'':next)}
+ return <main className={css.app} data-quay={quay} onPointerDownCapture={recordActivity} onWheelCapture={recordActivity} onKeyDown={e=>{if(e.key==='Escape'&&panel!=='hall')clear()}}
+   onClickCapture={e=>{
+     if(!quay||!audible||!(e.target instanceof Element))return;
+     const control=e.target.closest('button,a');
+     if(control&&!control.closest('[data-lot],[data-sound],[data-floors]')&&!control.classList.contains(css.row))play('click');
+   }}>
+   <canvas aria-label="立體公園，拖曳移動、Shift 加拖曳旋轉" ref={canvas}/>
+   <div className={css.labels} ref={layer}>
+    {Object.entries(names).map(([id,name],i)=><button hidden key={id} data-lot={id} aria-pressed={site===id} onPointerEnter={e=>{if(e.pointerType==='mouse')pick(id,'hover')}} onPointerLeave={cancelHover} onClick={()=>pick(id,'click')}>
+     <i style={{background:['#208876','#208876','#208876','#dc673d','#dc673d','#dc673d','#9761be','#e9a542'][i]}}/>{quay&&id==="hex-grid"?"六角戰棋":name}{id===galleryId&&<b>3 層</b>}{id===casinoId&&<b>{casinoGames.length} 款</b>}
+    </button>)}
+   </div>
+   {quay&&<QuayTour key={tourReset} onFocus={id=>{clear();setTour(false);const el=layer.current?.querySelector<HTMLElement>('[data-lot="'+id+'"]');if(el)cam.current?.focus(Number(el.dataset.x),Number(el.dataset.z),3.4)}}/>}
+   <div className={css.brand}><strong>Y.</strong> YUSUKE<span> / PORTFOLIO</span></div>
+   <nav className={css.districts} aria-label="街區定位">{(quay?([["全區",0,0],["工具園區",-25,-19],["遊戲開發",26,-12],["角色館",-21,20],["娛樂城",17,21]] as typeof districts):refined?([['中央公園',-6,2],['運河',6,-2],['小劇場',17,-12],['全區',0,0]] as typeof districts):districts).map(([name,x,z])=><button key={name} onClick={()=>{clear();if(quay){resetTour(v=>v+1);setTour(false)}if((refined||quay)&&name==='全區')cam.current?.home();else if(quay)cam.current?.focus(x,z,z>0?3:innerWidth<760?1.25:1.72);else cam.current?.focus(x,z,refined?(name==='小劇場'?3.9:3.1):innerWidth<760&&z<0?1.02:1.48)}}>{name}</button>)}</nav>
+   <div className={css.tools}>
+    {quay&&<button data-sound="" aria-pressed={audible} aria-label={audioLabel} title={audioLabel} onClick={toggle}>
+      {pending?<LoaderCircle className={css.loadingAudio}/>:audible?<Volume2/>:<VolumeX/>}
+    </button>}
+    <button aria-label="搜尋作品" onClick={()=>open('find')}><Search/></button><button aria-label="版型選單" onClick={()=>open('menu')}><Menu/></button>
+   </div>
+   {error&&<div role="status" className={css.audioError}>{error}</div>}
+   <div className={css.controls}>
+    <button title="拉近" onClick={()=>cam.current?.zoom(1.28)}><Plus/></button>
+    <button title="拉遠" onClick={()=>cam.current?.zoom(1/1.28)}><Minus/></button>
+    <button title="向左旋轉" onClick={()=>cam.current?.rotate(-1)}><RotateCcw/></button>
+    <button title="向右旋轉" onClick={()=>cam.current?.rotate(1)}><RotateCw/></button>
+    <button title="俯瞰切換" onClick={()=>cam.current?.aerial()}><Map/></button>
+    <button title="回到中央" onClick={()=>{resetTour(v=>v+1);cam.current?.home()}}><LocateFixed/></button>
+   </div>
+   <button className={css.tour} onClick={()=>{clear();resetTour(v=>v+1);setTour(!tour)}}>{tour?<Pause/>:<Play/>}{tour?'暫停導覽':'自動導覽'}</button>
+   {status&&<div role="status" className={css.message}>{status} <LayoutLink href="/explore/park">河畔公園</LayoutLink></div>}
+   {panel==='games'&&<nav className={css.games} aria-label="遊戲捷徑">
+    {casinoGames.map(g=><a key={g.id} href={'/open/'+g.id} target="_blank" rel="noopener noreferrer" title={g.casino.name}>
+      <Image src={shortcutIcon(g)} alt={g.casino.name} width={48} height={48}/></a>)}
+    <button onClick={enterHall}>遊戲大廳 ↗</button><button aria-label="收起捷徑" onClick={clear}><X/></button>
+   </nav>}
+   {panel==='hall'&&<CasinoHall onExit={exitHall}/>}
+   {quay&&choice?<QuayPostcard site={site} project={project} left={cardLeft} close={clear} hold={hold}
+     changeFloor={id=>{if(choice!==id)play('flip');select(id);pin(true)}} openHall={enterHall}/>:
+    (choice||panel==='find'||panel==='menu')&&<aside data-left={['visual-novel','hex-grid','variety'].includes(choice)} className={css.card} onPointerEnter={()=>pin(true)}>
+    <button className={css.close} aria-label="關閉" onClick={clear}><X/></button>
+    {panel==='find'?<><input aria-label="搜尋" autoFocus value={q} placeholder="搜尋作品名稱或技術" onChange={e=>query(e.target.value)}/>
+     {index.filter(item=>item.keywords.includes(q.trim().toLowerCase())).map(({project:p})=><button className={css.row} key={p.id} onClick={()=>{setPanel('');pin(true);preview(p.id,true);focusLot(p.id)}}>{p.title}</button>)}</>:panel==='menu'?<>
+     <h2>切換版型</h2>
+     {!quay&&<><LayoutLink href="/">河岸八館・首頁</LayoutLink>{refined&&<Link href="/explore/garden">立體街區・原型版</Link>}<Link href="/explore/central">中央公園・插畫版</Link></>}
+     <LayoutLink href="/explore/park">河畔公園</LayoutLink>
+     <LayoutLink href="/explore">HD-2D 城市探索</LayoutLink>
+     <LayoutLink href="/classic">原版作品街區與其他版型</LayoutLink>
+     <a href={creator.github} target="_blank" rel="noopener noreferrer">YUSUKE 的 GitHub <ArrowUpRight/></a>
+    </>:choice==='variety'?<><h2>綜藝攝影棚</h2><p>《明日之星》週末綜藝</p><p>場館籌備中，尚未開放試玩。</p></>:project&&<>
+      <Image className={css.shot} src={project.image} alt={project.imageAlt} width={320} height={175}/>
+      {site===galleryId&&<div className={css.floors}>{galleryFloors.map((f,i)=><button key={f.id} aria-pressed={choice===f.id} onClick={()=>{select(f.id);pin(true)}}>{i+1}F {f.name}</button>)}</div>}
+      <h2>{project.title}</h2><p>{project.description}</p>
+      <div className={css.actions}>{project.casino&&<button onClick={enterHall}>全部遊戲</button>}{project.caseStudy&&<Link href={project.caseStudy}>專案介紹</Link>}<a href={'/open/'+project.id} target="_blank" rel="noopener noreferrer">{projectAction(project)} <ArrowUpRight/></a></div>
+    </>}
+   </aside>}
+ </main>
+}

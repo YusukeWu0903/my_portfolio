@@ -3,6 +3,7 @@
 import { preload } from 'react-dom';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import Link from 'next/link';
+import LayoutLink from '../LayoutLink';
 import Image from 'next/image';
 import { ArrowUpRight, Check, Crosshair, Hand, LayoutGrid, Menu, Minus, Pause, Play, Plus, Search, X } from 'lucide-react';
 import { projectAction, projects } from '../data/projects';
@@ -212,9 +213,10 @@ export default function Explorer({park = false}: {park?:boolean}) {
     </div>
     {panel==='menu' && <nav className={styles.panel} aria-label="城市選單">
       <h2>版型切換</h2>
+      <LayoutLink href="/"><LayoutGrid size={17}/>河岸八館・首頁</LayoutLink>
       <button onClick={() => setPanel(null)}><Check size={18}/>{park ? '河畔公園' : 'HD-2D 城市探索'}</button>
-      <Link href={park ? '/explore' : '/'}><LayoutGrid size={17}/>{park ? 'HD-2D 城市探索（上一版）' : '河畔公園・動態街區'}</Link>
-      <Link href="/classic"><LayoutGrid size={17}/>原版作品街區與其他版型</Link>
+      <LayoutLink href={park ? '/explore' : '/explore/park'}><LayoutGrid size={17}/>{park ? 'HD-2D 城市探索' : '河畔公園・動態街區'}</LayoutLink>
+      <LayoutLink href="/classic"><LayoutGrid size={17}/>原版作品街區與其他版型</LayoutLink>
       <a href={creator.github} target="_blank" rel="noopener noreferrer">YUSUKE 的 GitHub <ArrowUpRight size={16}/></a>
     </nav>}
     {panel==='find' && <section className={styles.panel} aria-label="所有作品">

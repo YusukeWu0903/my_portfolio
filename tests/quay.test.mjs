@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as T from '../public/portfolio-city/vendor/three.module.js';
+import { architecture } from '../app/explore/quay/architecture.js';
+import { west } from '../app/explore/quay/west.js';
+import { east } from '../app/explore/quay/east.js';
+import { south } from '../app/explore/quay/south.js';
+
+const world=JSON.parse(readFileSync(new URL('../app/explore/garden/world.json',import.meta.url)));
+const studios={'material-library':west,pivotlens:west,'print-ledger':west,
+  'hex-grid':east,variety:east,miffy:south,'fruit-slot':south};
+for(const [id,paint] of Object.entries(studios)){
+  test('quay plot and batched geometry: '+id,()=>{
+    const site=world.solids.find(s=>s.name===id);
+    const w=site.X-site.x,d=site.Z-site.z;
+    const scene=new T.Scene();
+    const build=architecture({scene,sky:null,shadow(){},plant(){},canvasMap:()=>null});
+    const block=build({id,x:0,z:0,w,d,h:site.top},paint);
+    const bounds=new T.Box3().setFromObject(block);
+    assert.ok(bounds.min.y>=-.05&&bounds.max.y>site.top*.78,JSON.stringify(bounds));
+    assert.ok(bounds.min.x>=-w/2-1&&bounds.max.x<=w/2+1,'plot width');
+    assert.ok(bounds.min.z>=-d/2-1&&bounds.max.z<=d/2+1.75,'entrance landing');
+    assert.ok(block.children.length<=10,'keep static details batched');
+    for(const obj of block.children){
+      const {geometry:g}=obj;
+      assert.ok(g.attributes.position.array.every(Number.isFinite));
+      assert.ok(g.attributes.normal.array.every(Number.isFinite));
+      assert.ok(g.index.array.every(i=>i<g.attributes.position.count));
+    }
+  });
+}
+
+import { gunzipSync } from 'node:zlib';
+import { bake } from '../app/explore/quay/bake.mjs';
+import { unpack } from '../app/explore/quay/cache.js';
+
+test('quay prebuilt batches agree with the editable sources',()=>{
+ const bytes=gunzipSync(readFileSync(new URL('../public/quay/venues.mesh',import.meta.url)));
+ assert.ok(bytes.equals(bake()),'Regenerate with node app/explore/quay/bake.mjs');
+ const batches=unpack(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+ for(const id of [...Object.keys(studios),'platform','tram','marble','grooves','street','rose','harbour','0','1','2','3']){
+   assert.ok(batches.has(id),id);
+   for(const [,g] of batches.get(id))assert.ok(g.index.count>0);
+ }
+});

@@ -1,10 +1,10 @@
-import Explorer from './explore/Explorer';
+import Garden from './explore/garden/Garden';
 
 export const metadata = {
-  title: '河畔公園｜YUSUKE Portfolio',
-  description: '拖曳探索河畔公園，瀏覽 YUSUKE 的遊戲、工具與互動美術作品。',
+  title: '河岸八館｜YUSUKE Portfolio',
+  description: '沿著運河探索八座場館，瀏覽 YUSUKE 的遊戲、工具與互動美術作品。',
 };
 
 export default function Home() {
-  return <Explorer park />;
+  return <Garden quay refined />;
 }

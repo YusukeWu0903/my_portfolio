@@ -1,0 +1,97 @@
+:global(body):has(.app)>nav{display:none}
+.app{position:fixed;inset:0;overflow:hidden;isolation:isolate;background:#b5d986;color:#123933;font:700 14px Arial,"Microsoft JhengHei",sans-serif;user-select:none;--edge:20px;--cream:#fffcef;--green:#103b35;--shade:0 3px 0 #1c353725,0 5px 14px #14352624}
+.app[data-quay=true]:has(.games) nav[aria-label="逐館近看"]{display:none}
+@media(max-width:360px){.app[data-quay=true] .districts button{padding:0 5px}}
+@media(max-width:970px) and (min-width:821px){.app[data-quay=true] nav[aria-label="逐館近看"]{left:56%}}
+@media(max-width:900px) and (max-height:500px){.app[data-quay=true] nav[aria-label="逐館近看"]{top:8px;bottom:auto;left:10px;transform:none}.app[data-quay=true] .districts{left:auto;right:9px;transform:none}}
+@media(max-width:556px) and (max-height:500px){.app[data-quay=true] nav[aria-label="逐館近看"]{display:none}}
+.app>canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}
+.app>canvas:active{cursor:grabbing!important}
+.app button,.app a{cursor:pointer;touch-action:manipulation}
+.app button:focus-visible,.app a:focus-visible{outline:3px solid #f99d34}
+.app svg{width:19px;height:19px}
+.labels{position:absolute;z-index:0;inset:0;pointer-events:none}
+.labels button,.brand,.tools button,.controls,.tour,.districts,.games,.message,.card{position:absolute;background:var(--cream);border-radius:30px;box-shadow:var(--shade)}
+.labels button:not([hidden]),.brand,.tools,.tools button,.controls,.controls button,.tour,.districts,.games,.card a,.floors,.actions,.close{display:flex;align-items:center;justify-content:center;gap:7px}
+.labels button{pointer-events:auto;left:0;top:0;padding:9px 14px;white-space:nowrap;font-size:14px;line-height:20px;will-change:transform}
+.labels button::after{content:'';position:absolute;left:calc(50% - 6px);top:99%;border:6px solid transparent;border-top:8px solid var(--cream)}
+.labels button:hover,.labels button[aria-pressed=true],.labels button[data-lot=fruit-slot]{--cream:#103b35;color:#fff7db;outline:2px solid #ffda8f;z-index:1}
+.labels i{width:9px;height:9px;border-radius:50%}
+.labels b{font-size:12px;background:#ffe1a5;color:#624721;border-radius:20px;padding:0 8px}
+.brand,.tools,.districts{top:var(--edge)}
+.brand{left:var(--edge);height:48px;padding:5px 17px 5px 6px;letter-spacing:1px;font-weight:900}
+.brand strong{display:grid;place-items:center;width:37px;height:37px;background:var(--green);color:var(--cream);font-size:19px;border-radius:12px}
+.brand span{color:#56746b;font-size:12px}
+.tools{position:absolute;right:var(--edge)}
+.tools button,.controls button,.close{position:relative;width:44px;height:44px;border-radius:50%}
+.districts,.games,.message{left:50%;transform:translateX(-50%)}
+.districts,.games{color:var(--cream);background:var(--green);border:1px solid #fff7d5;padding:4px;gap:0}
+.districts button{height:40px;border-radius:22px;padding:0 15px;white-space:nowrap}
+.districts button:hover,.controls button:hover,.tools button:hover,.tour:hover,.games button:hover{background:#ffdfa2;color:var(--green)}
+.controls,.tour{bottom:var(--edge);padding:3px;gap:1px}
+.controls{left:var(--edge)}
+.tour{right:var(--edge);height:50px;padding:0 19px;gap:7px}
+.games{bottom:85px;padding:10px 14px;gap:8px;flex-wrap:wrap;width:max-content;max-width:95%;border-radius:22px}
+.games a{width:48px;height:48px;background:#f7cb70;border-radius:50%;padding:2px}
+.games a:hover{transform:translateY(-4px);outline:2px solid white}
+.games button{padding:9px;border-radius:20px}
+.message{top:45%;padding:18px 20px;width:max-content;max-width:calc(100% - 32px);text-align:center}
+.message a{display:inline-block;text-decoration:underline;padding:6px}
+.card{right:var(--edge);top:86px;width:336px;max-height:calc(100% - 170px);overflow:auto;padding:18px;border-radius:22px;z-index:4}
+.close{position:absolute;top:10px;right:10px;color:white;background:#103b35e8}
+.shot{width:100%;height:163px;object-fit:contain;border-radius:13px;background:#142d2c}
+.card h2{margin:14px 0 10px;font-size:19px;max-width:90%}
+.card p{font-size:14px;line-height:1.65;font-weight:500;margin-bottom:12px}
+.card a,.actions button,.floors button{background:#e7ede1;padding:11px;border-radius:15px;margin-top:7px}
+.actions a:last-child,.floors button[aria-pressed=true]{background:var(--green);color:white}
+.row{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid #dddfcf}
+.card input{width:82%;padding:10px 4px;background:transparent}
+@media(min-width:901px){.card[data-left=true]{left:var(--edge);right:auto}}
+@media(max-width:900px){
+ .app{--edge:12px}
+ .districts{top:65px}
+ .districts button{font-size:13px;padding:0 8px;height:36px}
+ .brand{height:42px;font-size:12px}.brand strong{height:30px;width:30px}.brand span{display:none}
+ .labels button{padding:7px 10px;font-size:12px}
+ .controls button{height:39px;width:39px}
+ .card{top:auto;bottom:12px;max-height:57%;width:min(355px,100% - 24px)}
+ .shot{height:clamp(88px,16vh,138px)}.card h2{font-size:16px}.card p{font-size:12px}
+ .games{width:275px;bottom:108px}
+}
+@media(max-width:460px){
+ .tour{bottom:68px;right:12px;font-size:12px;height:35px;padding:0 11px}
+ .controls{left:50%;transform:translateX(-50%)}
+}
+@media(max-height:500px){.games{bottom:58px}.card{max-height:82%}.districts{top:9px}.brand{display:none}.tools{top:auto;bottom:65px}}
+
+.tools [data-sound][aria-pressed=true] { background: var(--green); color: #fff3bd; outline: 1px solid #fff3bd }
+.tools [data-sound][aria-pressed=true]:focus-visible { outline: 3px solid #f99d34 }
+.audioError { position: absolute; z-index: 6; top: 72px; right: var(--edge); max-width: calc(100% - 24px); background: var(--cream); padding: 12px 16px; box-shadow: var(--shade); border-radius: 14px }
+@keyframes loadSound { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: no-preference) { .loadingAudio { animation: loadSound 1s linear infinite } }
+@media (min-width: 901px) and (max-width: 968px) { .app[data-quay=true] .brand span {display:none} }
+@media (max-width: 900px) and (min-height: 501px) { .app[data-quay=true] .tools { top:10px } }
+@media (max-height: 500px) {
+ .app[data-quay=true] .tools { z-index: 2 }
+ .app[data-quay=true] .tools button {width:38px;height:38px}
+}
+@media (min-width: 558px) and (max-height: 500px) {
+ .app[data-quay=true]:has(aside[data-kind][data-left=false]) .tools {left:var(--edge); right:auto; bottom:72px}
+}
+/* Two rows of shortcuts leave the venue label and the bottom-right tools reachable. */
+@media (min-width: 480px) and (max-height: 500px) {
+ .app[data-quay=true] .games {
+  display:grid;
+  grid-template-columns:repeat(6, minmax(0,1fr)) 96px;
+  gap:4px;
+  padding:4px 7px;
+  width:min(400px,100% - 156px);
+  bottom:63px;
+  left:auto;
+  right:max(148px,50% - 200px);
+  transform:none;
+ }
+ .app[data-quay=true] .games a { width:100%;height:auto;aspect-ratio:1 }
+ .app[data-quay=true] .games button { grid-column:7;justify-self:center }
+ .app[data-quay=true] .games button:first-of-type { grid-row:1 }
+}

@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useState } from 'react';
 import { createProjectShuffle } from './lib/projectShuffle';
 
-export function useIdleProjectPreview(ids: readonly string[], enabled: boolean, onPreview: (id: string) => void) {
+export function useIdleProjectPreview(ids: readonly string[], enabled: boolean, onPreview: (id: string) => void, site?: (id:string)=>string) {
   // Pausing preserves the remaining tour; changing districts starts a new tour.
-  const tour = useMemo(() => createProjectShuffle(ids), [ids]);
+  const tour = useMemo(() => createProjectShuffle(ids,Math.random,site), [ids,site]);
   const [holds, setHolds] = useState<ReadonlySet<string>>(() => new Set());
   const [activity, recordActivity] = useReducer(value => value + 1, 0);
   const preview = useEffectEvent(onPreview);

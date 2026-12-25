@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import LayoutLink from './LayoutLink';
 import PortfolioDetails from './PortfolioDetails';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, MapPin, X } from 'lucide-react';
@@ -108,9 +109,10 @@ export default function CityShowcase({ projects, onSwitch }: { projects: Portfol
         <a className={styles.contactShortcut} href="#contact">關於／GitHub</a>
         <div className={styles.switcher}>
           <button className={styles.switchButton} type="button" aria-expanded={menu} aria-controls="city-layout-menu" onClick={() => setMenu(!menu)}>版型：作品街區 <ChevronDown size={14} /></button>
-          {menu && <div className={styles.menu} id="city-layout-menu">
-            <Link href="/" className="block rounded-lg bg-teal-800 p-3 text-xs font-bold text-white hover:bg-teal-700">河畔公園・動態街區</Link>
-            <Link href="/explore" className="block rounded-lg bg-emerald-50 p-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100">HD-2D 城市探索</Link>
+          {menu && <div className={styles.menu} style={{maxHeight:'calc(100dvh - 90px)',overflowY:'auto'}} id="city-layout-menu">
+            <LayoutLink href="/" className="block rounded-lg bg-teal-800 p-3 text-xs font-bold text-white hover:bg-teal-700">河岸八館・首頁</LayoutLink>
+            <LayoutLink href="/explore/park" className="block rounded-lg bg-emerald-50 p-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100">河畔公園・動態街區</LayoutLink>
+            <LayoutLink href="/explore" className="block rounded-lg bg-emerald-50 p-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100">HD-2D 城市探索</LayoutLink>
             {modes.map(([mode, label]) => <button key={mode} type="button" onClick={() => { setMenu(false); onSwitch(mode); }}>{label}{mode === 'city' ? ' ✓' : ''}</button>)}
           </div>}
         </div>
@@ -141,7 +143,7 @@ export default function CityShowcase({ projects, onSwitch }: { projects: Portfol
           </article>}
           <div className={styles.mapBottom}><span>{hasProjects ? '沿著街道，探索每一個想法。' : '新的作品，將在這裡發生。'}</span><span>{hasProjects ? '點選建築或標籤預覽 · 從卡片查看作品' : '擴建預定地 · 敬請期待'} <span className={styles.mobileHint}> · 左右滑動地圖</span></span></div>
         </div>
-        {hasProjects ? <nav className={styles.projectList} aria-label={`${districtLabel}作品入口`} onPointerEnter={event => { if (event.pointerType === 'mouse') hold('index', true); }} onPointerLeave={() => hold('index', false)}><span className={styles.listTitle}>街區索引 <span>{districtProjects.length}</span></span>{districtProjects.map(project => <button key={project.id} type="button" aria-pressed={selected === project.id} className={selected === project.id ? styles.indexActive : ''} onClick={() => choose(project.id, true)}>{names[project.id] || project.title}<ArrowUpRight size={12} /></button>)}</nav> : <div className={styles.expansionNote}><span>下一個街區，正在準備中。</span><button type="button" onClick={() => switchDistrict('works')}>回作品街區 <ArrowUpRight size={13} /></button></div>}
+        {hasProjects ? <nav className={styles.projectList} aria-label={`${districtLabel}作品入口`} onPointerEnter={event => { if (event.pointerType === 'mouse') hold('index', true); }} onPointerLeave={() => hold('index', false)}><span className={styles.listTitle}>街區索引 <span>{districtProjects.length}</span></span>{districtProjects.map(project => <button key={project.id} type="button" aria-pressed={selected === project.id} className={selected === project.id ? styles.indexActive : ''} onClick={() => choose(project.id, true)}>{names[project.id] || project.title}<ArrowUpRight size={12} /></button>)}</nav> : <div className={styles.expansionNote}><span>下一個街區，正在準備中。</span><button type="button" onClick={() => switchDistrict('works')}>回作品集 <ArrowUpRight size={13} /></button></div>}
       </section>
       <PortfolioDetails />
       <footer className={styles.footer}><span>© 2026 YUSUKE</span><span>BUILT WITH CURIOSITY, OPEN TO EXPLORE.</span></footer>

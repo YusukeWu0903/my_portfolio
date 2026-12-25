@@ -36,3 +36,22 @@ test('empty, singleton, duplicate IDs and separate districts remain safe', () =>
   assert.deepEqual(new Set([other.next(), other.next()]), new Set(['fruit-slot', 'miffy']));
   assert.equal(single.next(), 'water-sort');
 });
+
+test('central park visits all 17 projects and changes venue across tour boundaries',()=>{
+  const ids=Array.from({length:17},(_,i)=>String(i));
+  const venue=id=>Number(id)<8?'casino':Number(id)<11?'gallery':id;
+  for(const random of [()=>0,()=>.9999,Math.random]){
+    const tour=createProjectShuffle(ids,random,venue);
+    let previous=null;
+    for(let round=0;round<100;round++){
+      const seen=new Set();
+      for(let i=0;i<ids.length;i++){
+        const id=tour.next();
+        assert.notEqual(venue(id),previous);
+        previous=venue(id);
+        seen.add(id);
+      }
+      assert.deepEqual(seen,new Set(ids));
+    }
+  }
+});

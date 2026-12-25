@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import LayoutLink from '../../LayoutLink';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import PortfolioDetails from '../../PortfolioDetails';
@@ -35,7 +36,7 @@ export default async function ProjectStoryPage({ params }: Props) {
   const related = projects.filter(item => item.featured && item.caseStudy && item.id !== project.id);
   return <main className={styles.page}>
     <div className={styles.content}>
-      <header className={styles.header}><Link href="/#projects" className={styles.back}><ArrowLeft size={16} aria-hidden="true" />回作品街區</Link><a href="#contact" className={styles.contactLink}>關於與聯絡 <ArrowUpRight size={14} aria-hidden="true" /></a></header>
+      <header className={styles.header}><LayoutLink href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true" />回作品集</LayoutLink><a href="#contact" className={styles.contactLink}>關於與聯絡 <ArrowUpRight size={14} aria-hidden="true" /></a></header>
       <article>
         <section className={styles.intro} aria-labelledby="project-title">
           <p className={styles.eyebrow}>{study.discipline} / PROJECT STORY</p>
@@ -52,7 +53,7 @@ export default async function ProjectStoryPage({ params }: Props) {
       </article>
       <nav className={styles.related} aria-label="其他主打專案"><span>繼續看其他專案</span>{related.map(item => <Link key={item.id} href={item.caseStudy!}>{item.title}<ArrowUpRight size={15} aria-hidden="true" /></Link>)}</nav>
       <PortfolioDetails showStudies={false} />
-      <footer className={styles.footer}><Link href="/#projects">回作品街區</Link><span>© 2026 YUSUKE</span></footer>
+      <footer className={styles.footer}><LayoutLink href="/">回作品集</LayoutLink><span>© 2026 YUSUKE</span></footer>
     </div>
   </main>;
 }

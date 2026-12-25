@@ -1,0 +1,103 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef } from 'react';
+import { ArrowUpRight, Expand, GalleryVerticalEnd, MapPin, RadioTower, Star, X } from 'lucide-react';
+import { projectAction, type PortfolioProject } from '../../data/projects';
+import { galleryFloors, galleryId } from '../park/lots';
+import { venues } from './venues';
+import styles from './postcard.module.css';
+
+type Props = {
+  site: string;
+  project?: PortfolioProject;
+  left: boolean;
+  close: () => void;
+  changeFloor: (id: string) => void;
+  openHall: () => void;
+  hold: (source: string, active: boolean) => void;
+};
+
+// Short, visitor-facing copy for the map. New entries fall back to the catalogue.
+const captions: Record<string, string> = {
+  'material-library': '用聲音找素材。透過 YAMNet 辨識音訊特徵，在影音庫裡篩選並預覽片段。',
+  pivotlens: '從均線轉折和成交量篩選台股，對照 K 線與歷史訊號，看看每次入選後的走勢。',
+  'print-ledger': '用一筆模擬訂單試算紙材和印量，從開單、完工一路操作到月底對帳。',
+  'visual-novel': '跟著對話走進故事，看劇本如何串起角色演出、場景切換與背景音效。',
+  'hex-grid': '帶領三人小隊進入 HD-2D 哨站，在六角棋盤上安排騎士衝鋒與弓手遠射。',
+  miffy: '切換六種口形，調整 Miffy 的頭部、身體和髮絲，觀察全身動作如何連動。',
+  mimi: '看看 Mimi 的肩膀、裙襬和髮梢如何擺動，再試試她先閉眼、再嘟嘴的表情。',
+  eris: '移動游標，看看 Eris 的視線如何跟隨。分層立繪讓呼吸、眨眼與姿勢各自變化。',
+};
+
+function Postmark() {
+  return <svg viewBox="0 0 100 52" fill="none" className={styles.stamp} aria-hidden="true" stroke="currentColor" strokeWidth="1.6">
+    <g transform="rotate(-12 71 26)">
+      <circle cx="71" cy="26" r="23"/><circle cx="71" cy="26" r="20" strokeDasharray="1 2.6"/>
+      <circle cx="77" cy="17" r="3.6" fill="currentColor" stroke="none"/>
+      <path d="M54 26h34M54 31h3a7 7 0 0 1 14 0a7 7 0 0 1 14 0h3M56 24l6-7 5 6 4-3 4 4"/>
+      <path d="M57 35q4-2 8 0t8 0 8 0 5 0M61 39q4-2 8 0t8 0 5 0"/>
+    </g>
+    {[17,23,29].map(y => <path key={y} d={'M2 '+y+'q12 -5 24 0t24 0'} />)}
+  </svg>;
+}
+
+export default function QuayPostcard({ site, project, left, close, changeFloor, openHall, hold }: Props) {
+  const photo = useRef<HTMLDialogElement>(null);
+  const number = venues.findIndex(([id]) => id === site);
+  const venue = venues[number];
+  const gallery = site === galleryId;
+  const heading = project?.title ?? '綜藝攝影棚';
+
+  useEffect(() => () => {
+    hold('postcard-pointer', false);
+    hold('postcard-focus', false);
+    hold('postcard-photo', false);
+  }, [hold]);
+
+  if (!venue) return null;
+  return <aside aria-label="作品明信片" className={styles.card} data-left={left} data-kind={venue[3]}
+    onPointerEnter={e => { if (e.pointerType === 'mouse') hold('postcard-pointer', true); }}
+    onPointerLeave={() => hold('postcard-pointer', false)}
+    onFocus={() => hold('postcard-focus', true)}
+    onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) hold('postcard-focus', false); }}>
+    <header className={styles.header}>
+      <MapPin aria-hidden="true"/>{venue[2]}
+      <span className={styles.number}>No. {String(number + 1).padStart(2, '0')}</span>
+      {project?.featured && <span className={styles.featured}><Star fill="currentColor" aria-hidden="true"/>代表作</span>}
+      <button type="button" className={styles.close} aria-label="關閉" onClick={close}><X/></button>
+    </header>
+    <div className={styles.scroll} key={site}>
+      {project ? <button type="button" className={styles.photo} aria-label="放大作品預覽"
+        onClick={() => { photo.current?.showModal(); hold('postcard-photo', true); }}>
+        <Image key={project.id} fill sizes="(max-width: 500px) 96vw, 450px" src={project.image} alt={project.imageAlt}/>
+        <span><Expand/></span>
+      </button> : <div className={styles.studio}><RadioTower/><span>場館籌備中</span></div>}
+      {gallery && <nav data-floors="" aria-label="角色館樓層" className={styles.floors}>
+        {galleryFloors.map((f, i) => <button type="button" key={f.id}
+          aria-pressed={project?.id === f.id} onClick={() => changeFloor(f.id)}>{i+1}F {f.name}</button>)}
+      </nav>}
+      <div className={styles.copy}>
+        <h2>{heading}</h2>
+        <p>{project ? (captions[project.id] ?? project.casino?.tagline ?? project.description)
+          : '《明日之星》的週末綜藝小遊戲將在這裡集合，目前尚未開放試玩。'}</p>
+        {project && <div className={styles.tech}>{project.tags.slice(0,3).map(tag => <span key={tag}>{tag}</span>)}</div>}
+      </div>
+    </div>
+    {project && <footer className={styles.actions}>
+      {project.casino && <button type="button" onClick={openHall}>全部遊戲</button>}
+      {project.caseStudy && <Link href={project.caseStudy}>專案介紹</Link>}
+      {!project.caseStudy && !project.casino && <Postmark/>}
+      <a href={'/open/'+project.id} target="_blank" rel="noopener noreferrer">{projectAction(project)} <ArrowUpRight/></a>
+    </footer>}
+    {project && <dialog ref={photo} className={styles.lightbox} aria-label={heading+'大圖'}
+      onKeyDown={e => e.stopPropagation()} onClose={() => hold('postcard-photo', false)}
+      onClick={e => { if (e.target === e.currentTarget) photo.current?.close(); }}>
+      <div className={styles.enlarged}><Image src={project.image} unoptimized alt={project.imageAlt} fill/></div>
+      <div className={styles.caption}><GalleryVerticalEnd/>{heading}
+        <button type="button" aria-label="關閉大圖" onClick={() => photo.current?.close()}><X/></button>
+      </div>
+    </dialog>}
+  </aside>;
+}
