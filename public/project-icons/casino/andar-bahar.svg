@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+  <title>安達巴哈</title>
+  <defs>
+    <linearGradient id="andar" x2="0" y2="1"><stop stop-color="#3b92ee"/><stop offset="1" stop-color="#102c70"/></linearGradient>
+    <linearGradient id="bahar" x2="0" y2="1"><stop stop-color="#ef5672"/><stop offset="1" stop-color="#831736"/></linearGradient>
+  </defs>
+  <circle cx="30" cy="30" r="29" fill="url(#andar)"/>
+  <path fill="url(#bahar)" d="M30 1a29 29 0 0 1 0 58Z"/>
+  <circle cx="30" cy="30" r="29" fill="none" stroke="#291829"/>
+  <circle cx="30" cy="30" r="27" fill="none" stroke="#ffea9f"/>
+  <path d="M30 3v54" stroke="#ffe48b" stroke-width="1.5"/>
+  <rect x="19.5" y="13" width="21" height="34" rx="3" fill="#fff6d9" stroke="#281c38" stroke-width="1.5"/>
+  <path fill="#d91e42" d="M30 19l7 11-7 11-7-11z"/>
+  <path fill="#ffe382" stroke="#341a36" stroke-width="1.2" stroke-linejoin="round" d="M16 21L7 30l9 9v-6h4v-6h-4zM44 21l9 9-9 9v-6h-4v-6h4z"/>
+</svg>

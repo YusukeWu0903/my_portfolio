@@ -1,6 +1,7 @@
 import { registerHooks } from 'node:module';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { statSync } from 'node:fs';
 
 test('casino and gallery each share one site, extra games never claim vacant land', async () => {
   // Next resolves extensionless imports. Apply equivalent resolution only here.
@@ -17,11 +18,15 @@ test('casino and gallery each share one site, extra games never claim vacant lan
     const dominoes = projects.find(p=>p.id==='dominoes');
     assert.equal(dominoes.link,'https://casual-game-collection-liart.vercel.app/dominoes');
     assert.ok(dominoes.casino && dominoes.playable);
-    for (const id of ['teen-patti','seven-up-down','truco']) {
+    for (const id of ['teen-patti','seven-up-down','truco','rummy','buraco','hilo-joker','andar-bahar']) {
       const game=projects.find(p=>p.id===id);
       assert.ok(game?.casino && game.playable);
       assert.equal(game.link,'https://casual-game-collection-liart.vercel.app/'+id);
       assert.equal(game.icon,'/project-icons/casino/'+id+'.svg');
+      assert.ok(game.casino.name && game.casino.tagline && game.imageAlt);
+      for(const file of [game.icon,game.image]){
+        assert.ok(statSync(new URL('../public'+file,import.meta.url)).size>0, file);
+      }
       assert.equal(projects.filter(p=>p.id===id).length,1);
     }
     const gameCount = projects.filter(p=>p.casino).length;

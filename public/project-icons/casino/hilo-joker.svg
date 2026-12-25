@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+  <title>高低小丑</title>
+  <defs>
+    <linearGradient id="stage" x2="0" y2="1"><stop stop-color="#a94db0"/><stop offset="1" stop-color="#340943"/></linearGradient>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff7ac"/><stop offset="1" stop-color="#f7a321"/></linearGradient>
+  </defs>
+  <circle cx="30" cy="30" r="29" fill="url(#stage)" stroke="#291829"/>
+  <circle cx="30" cy="30" r="27" fill="none" stroke="#ffea9f"/>
+  <g stroke="#32122e" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M18 39Q18 23 9 29Q12 11 29 25L31 39Z" fill="#ff4859"/>
+    <path d="M42 39Q42 23 51 29Q48 11 31 25L29 39Z" fill="#3ed5df"/>
+    <path d="M23 38Q18 11 33 11Q41 11 41 19Q30 12 35 38Z" fill="url(#gold)"/>
+    <path d="M16 37Q30 31 44 37L42 46Q30 42 18 46Z" fill="#fff4d6"/>
+    <path d="M30 34l5 6-5 6-5-6z" fill="#ed284d"/>
+    <g fill="url(#gold)">
+      <circle cx="10" cy="30" r="3.5"/><circle cx="50" cy="30" r="3.5"/><circle cx="41" cy="19" r="3.5"/>
+    </g>
+  </g>
+</svg>
