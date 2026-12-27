@@ -1,0 +1,172 @@
+/* Studio shell shared with the other weekend shows. */
+.emblem{display:block;width:304px;height:120px;filter:drop-shadow(0 6px 5px #290b316b);margin:0 auto}
+.splash{top:79px}
+.splash .emblem{margin-bottom:7px}
+.settings label{gap:16px}
+.settings select{font:inherit;color:var(--plum);background:var(--paper);border:0;border-radius:10px;font-size:20px;padding:6px 10px;cursor:pointer}
+select:focus-visible{outline:4px solid #28bbdf;outline-offset:3px}
+.settings i{font-style:normal;font-size:25px}
+.lessons{padding-top:33px;row-gap:24px}
+.lessons p{line-height:1.55}
+
+#performance{background:linear-gradient(#24122b8c,#371039aa),var(--festival) center/cover}
+header{height:80px;background:linear-gradient(100deg,#31193e,#4a275d)}
+header h1{width:auto}
+#time,.stats{display:flex;align-items:center}
+#time{flex:1;gap:17px}
+.stats{gap:22px;margin-left:100px}
+#hits{color:#98ffe0}
+#misses{color:#ffe2e2}
+.divider{width:1px;background:#ffffff60;height:27px}
+#stage{height:535px;padding:0 62px;position:relative;display:grid;align-items:center;isolation:isolate}
+#scenery{position:absolute;inset:0;pointer-events:none;z-index:-1}
+#scenery svg{display:block}
+canvas{width:100%;border:1px solid transparent;display:block;touch-action:none}
+#signal{pointer-events:none;position:absolute;top:5px;left:50%;translate:-50% 0;min-width:203px;text-align:center;white-space:pre;font-size:22px;letter-spacing:2px;font-weight:900;line-height:40px;padding:0 18px;border-radius:12px;background:#30173e;color:#fff1be;box-shadow:0 4px 0 #180b2b;border:2px solid #eab289}
+#signal[data-kind=success]{background:#baffee;color:#134645;border-color:#f5ffff}
+#signal[data-kind=late],#signal[data-kind=empty]{background:#ffd7df;color:#9e1d46;border-color:#fff2e8}
+
+footer,.controls,.action,.pads,.pads button{display:flex;align-items:center}
+footer{height:105px;justify-content:space-between;padding:0 62px;color:var(--ink);background:var(--paper);border-top:3px solid #e6bc89}
+.controls{gap:27px}
+.action{gap:10px;font-size:19px;font-weight:700}
+.arrows{display:flex;gap:10px}
+.action+.action{border-left:1px solid #d9c3cc;padding-left:27px}
+.action b{margin-left:4px;color:#9b2953;font-size:21px}
+.mouse{position:relative;width:24px;height:34px;border:2px solid var(--plum);border-radius:13px}
+.mouse:before{content:"";position:absolute;top:0;left:9px;width:2px;height:13px;background:var(--plum)}
+.mouse:after{content:"";position:absolute;left:0;top:12px;height:2px;width:20px;background:var(--plum)}
+.mouse.click{background:linear-gradient(#dc396b,#dc396b) left top/10px 13px no-repeat}
+kbd{display:grid;align-items:center;text-align:center;line-height:32px;min-width:36px;padding:0 7px;border-radius:8px;border:1px solid #cebcd4;box-shadow:0 3px #cebcd4;font:800 18px/31px "Microsoft JhengHei",sans-serif;color:#512760;background:#fff}
+.pads{gap:8px}
+.pads button{width:86px;height:49px;border-radius:13px;font-size:18px;background:#58336b;color:#fff;touch-action:none;justify-content:center;gap:5px;padding:0;box-shadow:0 4px #30183f}
+.pads button i{font:900 21px/1 Arial}
+.pads button[data-input=play]{background:linear-gradient(#ffdf8e,#ffc04a);color:#502740;box-shadow:0 4px #b6612b}
+.pads button:active{box-shadow:0 1px #30183f;transform:translateY(3px)}
+
+.resultSide{padding-top:45px}
+.resultSide .emblem{width:249px;height:103px}
+.resultSide h2{margin-top:26px}
+.resultSide>strong{font-size:60px;margin-top:14px}
+.resultSide p{font-size:22px;color:#fff2db}
+.record{flex:1;text-align:center}
+.record h2{font-size:34px;letter-spacing:4px}
+.record .star{color:#df861c;margin-right:12px}
+.record p{font-weight:700;margin-top:15px;font-size:20px;color:#745773}
+@media(prefers-reduced-motion:no-preference){
+  .splash .emblem{animation:music-float 3.6s ease-in-out infinite}
+  #signal:not([data-kind=""]){animation:accent .2s ease-out}
+  .wave{transform-origin:8px 14px;animation:wave 1.92s ease-in-out infinite}
+  .level{transform-origin:0 298px;animation:levels .96s ease-in-out infinite}
+}
+@keyframes wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(9deg)}}
+@keyframes levels{0%,100%{transform:scaleY(.72)}50%{transform:scaleY(1)}}
+@keyframes music-float{50%{translate:0 -5px;rotate:-2deg}}
+@keyframes accent{50%{scale:1.06}}
+
+/* Competition stage. Keep the fan and its keys together in one scaled canvas. */
+#time {gap:16px}
+.stats{margin:0 auto 0 72px;gap:20px}
+#hits{min-width:125px;text-align:right}
+#combo{min-width:105px;color:#ffda78}
+#mute{border:1px solid #ffffff66;border-radius:18px;font-size:16px;padding:6px 14px}
+#stage{display:block;padding:0}
+#scenery{left:265px;overflow:hidden}
+#scenery svg{width:100%;height:100%}
+canvas{position:absolute;width:985px;height:398px;left:279px;top:72px}
+#scores{position:absolute;left:20px;top:18px;width:240px;height:499px;color:var(--ink);border:2px solid #ffdb98;border-radius:21px;overflow:hidden;background:var(--paper);box-shadow:0 7px 17px #25153188}
+#scores h2{height:52px;display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(120deg,#50265d,#371b47);color:white;font-size:24px;letter-spacing:3px}
+#scores .star{width:24px}
+.performer{display:grid;grid-template-columns:36px 88px 74px 24px;align-items:center;justify-content:center;height:50px;font-size:19px;border-bottom:1px solid #eadfe9;text-align:center;font-weight:700}
+.performer strong{white-space:nowrap;letter-spacing:1px}
+.performer b{font:italic 800 21px Georgia}
+.performer>span:first-of-type{text-align:right}
+.performer.cols{height:36px;font-size:16px;color:#856281;background:#f2e9ed}
+.performer.cols span:first-of-type{text-align:center}
+#scores .cols span:last-child{text-align:right}
+.performer.mine{color:#ad214a;background:#ffebbd;box-shadow:inset 5px 0 #ef526b}
+.performer i{font:900 23px/1 Arial}
+.performer .up{color:#038570}
+.performer .down{color:#d62f58}
+#cuebar{position:absolute;left:290px;right:29px;top:12px;display:flex;align-items:center;justify-content:space-between;background:#271536f5;border:1px solid #ffffff66;border-radius:15px;height:54px;color:#fff;overflow:hidden;font-weight:900;font-size:22px}
+#part{padding:0 23px;color:var(--gold);letter-spacing:2px}
+#instruction{padding:4px 25px;border-radius:21px;letter-spacing:1px}
+#instruction[data-ready=true]{background:#ffdf84;color:#452441}
+#signal{position:static;translate:none;line-height:38px;min-width:174px;margin-right:6px;font-size:20px;box-shadow:none}
+#tip{position:absolute;top:475px;left:771px;translate:-50% 0;background:#291538ed;border:1px solid #cf97c4;padding:7px 29px;color:#fff1bf;border-radius:25px;font-size:21px;font-weight:800;white-space:nowrap;pointer-events:none}
+#tip.danger{background:#ad2252;color:white}
+#count{position:absolute;top:172px;left:771px;translate:-50% 0;color:white;text-shadow:0 5px #974e50;background:linear-gradient(160deg,#c84076,#6e3181);border-radius:50%;font:900 74px/114px Arial;border:4px solid #ffe292;box-shadow:0 0 30px #fabc7c77;text-align:center;width:122px;pointer-events:none}
+#choice{position:absolute;left:312px;right:45px;top:88px;pointer-events:none;z-index:1;text-align:center;color:#fff}
+#choice>strong{display:inline-block;font-size:25px;padding:5px 30px;background:#281638;border-radius:24px}
+.path{position:absolute;top:59px;width:371px;height:164px;background:#261737f7;border:3px solid #ae90b2;color:white;border-radius:21px;padding-top:10px}
+.path.safe{left:52px}
+.path.risk{right:24px}
+.path.selected{border-color:#ffdf82;background:#532758;box-shadow:0 0 20px #ffdf825e;color:#ffdf82}
+.path b{font-size:26px;letter-spacing:2px}
+.path div{margin:12px 0}
+.path i{display:inline-block;width:40px;font:900 25px/40px 'Segoe UI Symbol';background:#56ece4;border-radius:50%;margin:0 4px;color:#251638}
+.path i{position:relative}
+.path .decoy{position:absolute;top:-9px;width:20px;height:20px;background:#ff5975;color:#261738;border-radius:50%;box-shadow:0 0 0 2px #261737;font:900 17px/20px Arial}
+.path .decoy.before{left:-2px}
+.path .decoy.after{right:-2px}
+.path .slide{background:#d99aff}
+.path .roll{background:#ff9d5a}
+.path small{font-size:19px;font-weight:800}
+.record{padding:0 23px}
+.record h2{margin-bottom:18px}
+.record .performer{grid-template-columns:66px 116px 122px 126px 117px;height:46px;font-size:21px}
+.record .performer span{text-align:center}
+.record .cols{border-radius:10px;font-size:18px}
+.record p{margin-top:10px;font-size:18px}
+.resultSide{padding-top:35px}
+.resultSide p{margin:13px 0 25px}
+.resultSide h2{margin-top:12px}
+.resultSide>strong{font-size:56px}
+.lessons{padding-top:24px;row-gap:19px;padding-bottom:23px}
+.lessons p{font-size:19px}
+
+/* Local development panel only. Keep the center start button accessible. */
+#debug-settings{width:410px;flex-direction:column;align-items:stretch;padding:12px 17px;gap:6px;text-shadow:none;background:linear-gradient(148deg,#482458,#281737);border:2px solid #efcc96}
+#debug-settings .rhythm-row,#debug-settings .pin,#debug-settings .windows{display:flex;justify-content:space-between;align-items:center}
+#debug-settings .tune{display:grid;grid-template-columns:102px 1fr 60px;gap:12px}
+#debug-settings input[type=range]{width:100%;height:26px;padding:0;accent-color:#ffda78;cursor:pointer}
+#debug-settings output{text-align:right;color:var(--gold);font:800 20px Arial}
+#debug-settings .pin label{gap:10px;cursor:pointer}
+#debug-settings input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);cursor:pointer}
+#debug-settings button{font-size:16px;letter-spacing:0;padding:7px 14px}
+#debug-settings p{margin:-4px 0 0;white-space:normal;font-size:15px;line-height:1.6;color:#e1cde8}
+.calibration{position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#261936 0 50px,#382446 50px 52px);height:66px;border-radius:12px;border:1px solid #ffffff36}
+.calibration div{position:absolute;top:64%;translate:0 -50%;width:100%;height:var(--zone-size);border-block:1px solid #ffda78;background:#ffb34350}
+.calibration div:after{content:"";position:absolute;top:50%;left:0;right:0;border-top:2px solid white}
+.calibration i{position:absolute;top:64%;left:50%;translate:-50% -50%;width:24px;height:24px;background:#61e7da;color:#291735;text-align:center;border-radius:50%;font:900 18px/24px 'Segoe UI Symbol'}
+@media(prefers-reduced-motion:no-preference){
+  .calibration i{animation:sample-fall var(--fall-time) linear infinite}
+}
+@keyframes sample-fall{from{top:-12px}to{top:100px}}
+#debug-settings .windows{font-size:16px;margin-top:-5px;color:#fff6e0;border-bottom:1px solid #ffffff38;padding-bottom:10px}
+#debug-settings .windows b{color:var(--gold)}
+
+#debug-settings .sound-check{border-top:1px solid #ffffff38;padding-top:7px;display:grid;gap:7px}
+#debug-settings .tracks{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+#debug-settings .tracks button{padding:8px 10px;white-space:nowrap;color:#fff6e0;border-radius:10px}
+#debug-settings .tracks [aria-pressed=true]{background:var(--gold);color:var(--plum);border-color:var(--gold)}
+#debug-settings #preview-music:disabled{opacity:.45}
+#debug-settings #audio-error{font-size:15px;color:#ffbcae}
+
+#debug-settings .levels,#debug-settings .themes{display:grid;align-items:center;gap:6px;grid-template-columns:repeat(3,1fr)}
+#debug-settings .levels{grid-template-columns:105px repeat(5,1fr)}
+#debug-settings .levels button,#debug-settings .themes button{border-radius:9px;color:#fff4de;padding:6px 0;font-weight:800}
+#debug-settings :is(.levels,.themes) [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--plum)}
+#program-counts{font-size:16px;text-align:center;color:#ffdf97;border-bottom:1px solid #ffffff38;padding:0 0 7px}
+.path.dense i{width:33px;margin:0 4px;font-size:22px;line-height:33px}
+.path.dense .decoy{top:-10px;width:16px;height:16px;font-size:14px;line-height:16px}
+
+#program-counts{border:0;padding:0}
+#event-counts{font-size:15px;text-align:center;color:#aceeff;border-bottom:1px solid #ffffff38;padding-bottom:5px}
+.sheet{inset:52px 100px}
+.sheet h2{padding:16px 40px}
+.lessons{padding:25px 42px 21px;row-gap:21px}
+.lessons p{margin-top:4px}
+.meteor-guide{margin:0 42px 14px;padding:11px 18px 13px;background:linear-gradient(110deg,#312153,#533164);color:#fff;border-radius:16px;font-size:18px;line-height:1.55}
+.meteor-guide strong{color:#bdefff;font-size:21px}
+.meteor-guide span{float:right;color:#ffe49b;font-weight:700}

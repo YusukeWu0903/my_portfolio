@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="/studio/styles/variety-show.css">
+    <link rel="stylesheet" href="/studio/styles/memory-match.css">
+    <link rel="preload" href="/studio/assets/graphics/previews/memory-match/props.webp" as="image">
+  </head>
+  <body>
+    <div id="app">
+      <main>
+        <section id="table" hidden>
+          <header>
+            <h1 id="title"></h1>
+            <span id="remaining"></span>
+            <span class="timerLabel" id="clock-label"></span>
+            <time id="time"></time>
+            <div class="track"><i></i></div>
+          </header>
+          <div id="arena">
+            <aside class="plate" id="player-plate"></aside>
+            <section id="board"></section>
+            <aside class="plate" id="guest-plate"></aside>
+          </div>
+          <footer role="status"><strong id="status"></strong><span id="instruction"></span></footer>
+        </section>
+        <section id="overlay"></section>
+      </main>
+    </div>
+    <aside id="viewport-guidance" hidden><p></p></aside>
+    <script type="module" src="./memory-match.mjs"></script>
+  </body>
+</html>

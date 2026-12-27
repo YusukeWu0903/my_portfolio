@@ -3,8 +3,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import { ArrowUpRight, Expand, GalleryVerticalEnd, MapPin, RadioTower, Star, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Expand, GalleryVerticalEnd, MapPin, Star, X } from 'lucide-react';
 import { projectAction, type PortfolioProject } from '../../data/projects';
+import { varietyGames } from '../../data/variety';
 import { galleryFloors, galleryId } from '../park/lots';
 import { venues } from './venues';
 import styles from './postcard.module.css';
@@ -73,7 +74,10 @@ export default function QuayPostcard({ site, project, left, close, changeFloor, 
         onClick={() => { photo.current?.showModal(); hold('postcard-photo', true); }}>
         <Image key={project.id} fill sizes="(max-width: 500px) 96vw, 450px" src={project.image} alt={project.imageAlt}/>
         <span><Expand/></span>
-      </button> : <div className={styles.studio}><RadioTower/><span>場館籌備中</span></div>}
+      </button> : <Link className={styles.studio} href="/variety" aria-label="進入綜藝攝影棚">
+        {varietyGames.map(game => <Image key={game.id} src={game.image} width={160} height={90}
+          alt={game.title} sizes="150px"/>)}
+      </Link>}
       {gallery && <nav data-floors="" aria-label="角色館樓層" className={styles.floors}>
         {galleryFloors.map((f, i) => <button type="button" key={f.id}
           aria-pressed={project?.id === f.id} onClick={() => changeFloor(f.id)}>{i+1}F {f.name}</button>)}
@@ -81,10 +85,14 @@ export default function QuayPostcard({ site, project, left, close, changeFloor, 
       <div className={styles.copy}>
         <h2>{heading}</h2>
         <p>{project ? (captions[project.id] ?? project.casino?.tagline ?? project.description)
-          : '《明日之星》的週末綜藝小遊戲將在這裡集合，目前尚未開放試玩。'}</p>
+          : '《明日之星》週末綜藝開錄！挑一款節目，和來賓拚長打、比記憶，或是一起搶金蛋。'}</p>
         {project && <div className={styles.tech}>{project.tags.slice(0,3).map(tag => <span key={tag}>{tag}</span>)}</div>}
       </div>
     </div>
+    {!project && <footer className={styles.actions}>
+      <Postmark/>
+      <Link href="/variety">挑選節目・{varietyGames.length} 款試玩 <ArrowRight/></Link>
+    </footer>}
     {project && <footer className={styles.actions}>
       {project.casino && <button type="button" onClick={openHall}>全部遊戲</button>}
       {project.caseStudy && <Link href={project.caseStudy}>專案介紹</Link>}

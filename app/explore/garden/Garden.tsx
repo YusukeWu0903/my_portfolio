@@ -6,6 +6,7 @@ import LayoutLink from '../../LayoutLink';
 import Image from 'next/image';
 import { Plus,Minus,RotateCw,RotateCcw,Map,LocateFixed,Search,X,Menu,Pause,Play,ArrowUpRight,Volume2,VolumeX,LoaderCircle } from 'lucide-react';
 import {projects,projectAction} from '../../data/projects';
+import {varietyGames} from '../../data/variety';
 import {creator} from '../../data/creator';
 import {casinoGames,casinoId,galleryFloors,galleryId,parkSiteId,shortcutIcon} from '../park/lots';
 import CasinoHall from '../park/CasinoHall';
@@ -23,7 +24,8 @@ const index=list.map(project=>{
    project.casino?'賭場 休閒博弈':'',floor?'角色館 動態立繪 '+floor+'F':''];
  return {project,keywords:keywords.join(' ').toLowerCase()};
 });
-const ids=list.map(p=>p.id);
+const studioKeywords=['明日之星','週末綜藝',names.variety,...varietyGames.flatMap(g=>[g.id,g.title])].join(' ');
+const ids=[...list.map(p=>p.id),'variety'];
 const districts:[string,number,number][]=[['工具園區',-25,-17],['遊戲開發',25,-7],['互動美術',-21,18],['娛樂城',17,18]];
 type Camera=ReturnType<typeof import('./view').start>;
 
@@ -141,7 +143,7 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
    <canvas aria-label="立體公園，拖曳移動、Shift 加拖曳旋轉" ref={canvas}/>
    <div className={css.labels} ref={layer}>
     {Object.entries(names).map(([id,name],i)=><button hidden key={id} data-lot={id} aria-pressed={site===id} onPointerEnter={e=>{if(e.pointerType==='mouse')pick(id,'hover')}} onPointerLeave={cancelHover} onClick={()=>pick(id,'click')}>
-     <i style={{background:['#208876','#208876','#208876','#dc673d','#dc673d','#dc673d','#9761be','#e9a542'][i]}}/>{quay&&id==="hex-grid"?"六角戰棋":name}{id===galleryId&&<b>3 層</b>}{id===casinoId&&<b>{casinoGames.length} 款</b>}
+     <i style={{background:['#208876','#208876','#208876','#dc673d','#dc673d','#dc673d','#9761be','#e9a542'][i]}}/>{quay&&id==="hex-grid"?"六角戰棋":name}{id===galleryId&&<b>3 層</b>}{id===casinoId&&<b>{casinoGames.length} 款</b>}{id==='variety'&&<b>{varietyGames.length} 款</b>}
     </button>)}
    </div>
    {quay&&<QuayTour key={tourReset} onFocus={id=>{clear();setTour(false);const el=layer.current?.querySelector<HTMLElement>('[data-lot="'+id+'"]');if(el)cam.current?.focus(Number(el.dataset.x),Number(el.dataset.z),3.4)}}/>}
@@ -175,14 +177,16 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
     (choice||panel==='find'||panel==='menu')&&<aside data-left={['visual-novel','hex-grid','variety'].includes(choice)} className={css.card} onPointerEnter={()=>pin(true)}>
     <button className={css.close} aria-label="關閉" onClick={clear}><X/></button>
     {panel==='find'?<><input aria-label="搜尋" autoFocus value={q} placeholder="搜尋作品名稱或技術" onChange={e=>query(e.target.value)}/>
+     {studioKeywords.includes(q.trim().toLowerCase())&&<button className={css.row} onClick={()=>{setPanel('');pin(true);preview('variety',true);focusLot('variety')}}>綜藝攝影棚・明日之星</button>}
      {index.filter(item=>item.keywords.includes(q.trim().toLowerCase())).map(({project:p})=><button className={css.row} key={p.id} onClick={()=>{setPanel('');pin(true);preview(p.id,true);focusLot(p.id)}}>{p.title}</button>)}</>:panel==='menu'?<>
      <h2>切換版型</h2>
+     <Link href="/variety">綜藝攝影棚・週末綜藝</Link>
      {!quay&&<><LayoutLink href="/">河岸八館・首頁</LayoutLink>{refined&&<Link href="/explore/garden">立體街區・原型版</Link>}<Link href="/explore/central">中央公園・插畫版</Link></>}
      <LayoutLink href="/explore/park">河畔公園</LayoutLink>
      <LayoutLink href="/explore">HD-2D 城市探索</LayoutLink>
      <LayoutLink href="/classic">原版作品街區與其他版型</LayoutLink>
      <a href={creator.github} target="_blank" rel="noopener noreferrer">YUSUKE 的 GitHub <ArrowUpRight/></a>
-    </>:choice==='variety'?<><h2>綜藝攝影棚</h2><p>《明日之星》週末綜藝</p><p>場館籌備中，尚未開放試玩。</p></>:project&&<>
+    </>:choice==='variety'?<><h2>綜藝攝影棚</h2><p>《明日之星》週末綜藝</p><Link href="/variety">挑選節目・{varietyGames.length} 款試玩</Link></>:project&&<>
       <Image className={css.shot} src={project.image} alt={project.imageAlt} width={320} height={175}/>
       {site===galleryId&&<div className={css.floors}>{galleryFloors.map((f,i)=><button key={f.id} aria-pressed={choice===f.id} onClick={()=>{select(f.id);pin(true)}}>{i+1}F {f.name}</button>)}</div>}
       <h2>{project.title}</h2><p>{project.description}</p>

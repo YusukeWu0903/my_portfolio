@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title></title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#180f26;color:#fff9e7;height:100dvh;overflow:hidden;display:flex;flex-direction:column;font:700 14px system-ui,sans-serif}
+    nav{padding:0 clamp(6px,2vw,32px);height:clamp(40px,6vh,54px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#163f3a;border-bottom:1px solid #58867a}
+    a,button{font:inherit;display:flex;align-items:center;gap:6px;color:inherit;text-decoration:none;cursor:pointer;background:none;border:none;padding:7px 10px;border-radius:20px}
+    a{justify-self:start}button{justify-self:end}button[hidden]{display:none}
+    a:hover,button:hover,:focus-visible{background:#38645a;outline-color:#ffd884}
+    b{font-size:clamp(14px,2vh,20px);letter-spacing:.12em}
+    b::before,b::after{content:'★';color:#ffce70;margin:0 12px;font-size:.85em}
+    svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    main{position:relative;overflow:hidden;flex:1}
+    iframe{position:absolute;inset:0;transform-origin:top left;border:0}
+    :fullscreen nav{display:none}
+    @media(max-width:430px){button span,b::after,b::before{display:none}nav{font-size:12px}}
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/variety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span></span></a>
+    <b></b>
+    <button hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg><span></span></button>
+  </nav>
+  <main><iframe allow="autoplay; fullscreen"></iframe></main>
+  <script type="module">
+    const locale = new URLSearchParams(location.search).get('lang') === 'zh-Hans' ? 'zh-Hans' : 'zh-Hant';
+    const labels = [{"id":"String70000","zh-Hant":"全員賓果","zh-Hans":"全员宾果"},{"id":"String64923","zh-Hant":"回攝影棚","zh-Hans":"回摄影棚"},{"id":"String64924","zh-Hant":"全螢幕","zh-Hans":"全屏"},{"id":"String64925","zh-Hant":"退出全螢幕","zh-Hans":"退出全屏"}];
+    const frame = document.querySelector('iframe'), box = document.querySelector('main');
+    const button = document.querySelector('button');
+    const sync = () => {
+      const lang = frame.contentDocument?.documentElement.lang || locale;
+      const [title,back,expand,collapse] = labels.map(row=>row[lang] || row[locale]);
+      document.documentElement.lang = lang;
+      document.title = document.querySelector('b').textContent = frame.title = title;
+      document.querySelector('a span').textContent = back;
+      const caption = document.fullscreenElement ? collapse : expand;
+      button.title = button.querySelector('span').textContent = caption;
+      button.setAttribute('aria-label', caption);
+    };
+    sync();
+    button.hidden = !document.fullscreenEnabled;
+    button.onclick = async () => {
+      try {
+        if(document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch { button.hidden = true; }
+      frame.focus();
+    };
+    document.addEventListener('fullscreenchange',sync);
+    // Fit small landscape screens without obscuring controls or changing pointer coordinates.
+    function fit(){
+      const w=box.clientWidth,h=box.clientHeight;
+      if(!w || !h)return;
+      const scale = w>h ? Math.min(1,w/640,h/360) : 1;
+      frame.width = Math.ceil(w/scale);
+      frame.height = Math.ceil(h/scale);
+      frame.style.transform = 'scale('+scale+')';
+    }
+    fit();
+    new ResizeObserver(fit).observe(box);
+    frame.onload = () => {
+      sync();
+      new MutationObserver(sync).observe(frame.contentDocument.documentElement,{attributeFilter:['lang']});
+      frame.focus();
+    };
+    frame.src = './play/quiz-bingo.html?lang='+locale;
+  </script>
+</body>
+</html>

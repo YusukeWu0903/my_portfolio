@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import LayoutLink from '../LayoutLink';
 import { motion, AnimatePresence } from 'framer-motion';
 import WorksFirstShowcase from '../WorksFirstShowcase';
@@ -173,6 +174,7 @@ export default function ClassicPortfolio() {
                 >
                   <div className="p-2 space-y-1">
                     <LayoutLink href="/" className="block rounded-lg bg-teal-800 p-3 text-xs font-bold text-white hover:bg-teal-700">河岸八館・首頁</LayoutLink>
+                    <Link href="/variety" className="block rounded-lg bg-amber-50 p-3 text-xs font-bold text-amber-900 hover:bg-amber-100">綜藝攝影棚・週末綜藝</Link>
                     <LayoutLink href="/explore/park" className="block rounded-lg bg-emerald-50 p-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100">河畔公園・動態街區</LayoutLink>
                     <LayoutLink href="/explore" className="block px-4 py-3 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100">HD-2D 城市探索</LayoutLink>
                     <button type="button" onClick={() => { setLayoutMode('city'); setDropdownOpen(false); }} className="w-full text-left px-4 py-3 rounded-xl text-xs font-mono text-emerald-700 bg-emerald-50 hover:bg-emerald-100">🗺️ 作品街區 (互動地圖)</button>

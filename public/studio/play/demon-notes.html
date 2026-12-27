@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="/studio/styles/variety-show.css">
+  <link rel="stylesheet" href="/studio/styles/demon-notes.css">
+</head>
+<body>
+  <div id="app">
+    <main>
+      <section id="performance" hidden>
+        <header>
+          <h1 id="program"></h1>
+          <div id="time">
+            <div class="stats">
+              <strong id="hits"></strong>
+              <span class="divider"></span>
+              <strong id="misses"></strong>
+              <strong id="combo"></strong>
+            </div>
+            <button id="mute"></button><span class="timerLabel"></span><time></time>
+          </div>
+          <div class="track"><i></i></div>
+        </header>
+        <div id="stage">
+          <div id="scenery" aria-hidden="true"></div>
+          <aside id="scores"></aside>
+          <div id="cuebar"><span id="part"></span><span id="instruction"></span><span id="signal" role="status"></span></div>
+          <div id="choice"></div><div id="count"></div>
+          <div id="tip"></div>
+          <canvas width="1120" height="440"></canvas>
+        </div>
+        <footer></footer>
+      </section>
+      <section id="overlay"></section>
+    </main>
+  </div>
+  <div id="viewport-guidance" hidden><p></p></div>
+  <script type="module" src="./demon-notes.mjs"></script>
+</body>
+</html>

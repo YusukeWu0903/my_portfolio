@@ -7,7 +7,7 @@
 - 共用 ../garden/world.json 的建築外框、河道與橋位。小劇場延用 ../promenade 的 Blender 網格。其餘七館的可編輯原稿是 west.js、east.js、south.js。這些是 Three.js 程序模型，沒有對應的 Blender 原檔。
 - architecture.js 將各地塊的幾何依材質合併。局部地面為 Y=0，大門朝 +Z，單位與白模一致。district.js 使用相同工具組成車站、列車、外圍屋舍、花園與噴泉。地圖採自由鏡頭，不控制行人走位。
 - foliage.js 將 billboard 合成一次實例化繪製。public/quay 的 WebP 為 public/promenade 原植栽和草地按原尺寸轉碼。可用 sharp 的 webp 選項重新產生，grass 設 quality 85、woodland 95，兩者 alphaQuality 100、effort 5。
-- 逐館導覽順序在 QuayTour.tsx。角色館保留三層，娛樂城捷徑仍讀原遊戲清單。綜藝館仍在籌備。四個預留位置臨時栽種植栽，擴建時從 reserves 移除相應位置，並在 world.json、館名、導覽、建模與測試更新。
+- 逐館導覽順序在 venues.ts。角色館保留三層，娛樂城捷徑仍讀原遊戲清單。第六館的明信片和 /variety 共用 app/data/variety.ts，實機截圖放 public/project-previews/variety，各款入口放 public/studio。四個預留位置臨時栽種植栽，擴建時從 reserves 移除相應位置，並在 world.json、館名、導覽、建模與測試更新。
 - 手機模擬使用電腦顯示卡，無法推論實機耗電或發熱。
 
 ## 驗證
