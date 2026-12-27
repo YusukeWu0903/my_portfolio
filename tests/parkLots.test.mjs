@@ -45,14 +45,18 @@ test('casino and gallery each share one site, extra games never claim vacant lan
     assert.equal(shortcutIcon(dominoes),dominoes.icon);
     for (const game of casinoGames) assert.equal(lookup(game.id),lookup('fruit-slot'));
     assert.equal(lookup('loteria').name,'河畔娛樂城');
-    assert.equal(parkLots.length,8);
+    const dawn = lookup('borrowed-dawn');
+    assert.equal(dawn.project.id,'borrowed-dawn');
+    assert.equal(dawn.name,'借來的明天');
+    assert.ok(dawn.project.playable && dawn.project.caseStudy && !dawn.project.casino);
+    assert.equal(parkLots.length,9);
     assert.deepEqual(parkTourIds,projects.slice(0,-1).map(p=>p.id));
     assert.equal(lookup('unplaced'),undefined);
     const bounds = item=>[0,1].map(i=>[Math.min(...item.shape.map(p=>p[i])),Math.max(...item.shape.map(p=>p[i]))]);
     assert.ok(lookup('jhandi-munda').centerY>1024, 'casino is across the river in the new district');
     for(const a of parkLots) {
       assert(a.shape.every(([x,y])=>x>=0 && x<1536 && y>=0 && y<1536));
-      if (!a.project.casino) continue;
+      if (!a.project.casino && a!==dawn) continue;
       for(const b of parkLots.filter(b=>b!==a)) {
         assert(bounds(a).some(([lo,hi],j)=>hi<bounds(b)[j][0] || lo>bounds(b)[j][1]),a.name+' overlaps '+b.name);
       }

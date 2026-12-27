@@ -4,7 +4,7 @@ import world from './world.json';
 export const lots=world.solids.filter(s=>s.kind==='house').map(s=>({
   id:s.name,x:(s.x+s.X)/2,z:(s.z+s.Z)/2,w:s.X-s.x,d:s.Z-s.z,h:s.top
 }));
-export const reserves=[[-38,6],[-38,22],[42,5],[36,23]];
+export const reserves=[[-38,6],[-38,22],[36,23]];
 const stone=0xffedc9, gold=0xffbf44, dark=0x293955, glass=0x387797, mint=0x7bd1ce;
 export function build(scene,art=null){
   const district=art?.district;
@@ -81,7 +81,7 @@ export function build(scene,art=null){
     [[26,28],[36,29]],[[26,21],[30,16],[42,15]],[[17,25],[17,29]],
   ])road(way);
   if(district){
-    for(const path of [ [[-38,11],[-38,14],[-32,14],[-32,26],[-38,26]],[[36,29],[36,26]],[[42,11],[42,8]],[[42,11],[45,11],[45,-23],[39,-23],[34,-21],[31,-23],[31,-30],[38,-28]],[[25,-24],[31,-23]], [[-45,-38],[-45,30],[-35,30]], [[-45,-38],[-16,-38],[-11,-34],[-11,-23],[-16,-22]], [[-45,-19],[-35,-18]], [[-45,1],[-38,1]], [[-45,11],[-38,11]], [[-45,26],[-38,26]], [[42,-23],[42,-36],[20,-36],[17,-31],[14,-31]], [[45,11],[46,29],[36,29]], [[-39,-6],[-39,1]],[[-35,29],[-35,26]], [[-27,-13],[-27,-10],[-24,-10]],[[27,-7],[27,-4],[30,-4]] ])road(path,1.68);
+    for(const path of [ [[-38,11],[-38,14],[-32,14],[-32,26],[-38,26]],[[36,29],[36,26]],[[40.3,11],[40.3,9.5]],[[42,11],[45,11],[45,-23],[39,-23],[34,-21],[31,-23],[31,-30],[38,-28]],[[25,-24],[31,-23]], [[-45,-38],[-45,30],[-35,30]], [[-45,-38],[-16,-38],[-11,-34],[-11,-23],[-16,-22]], [[-45,-19],[-35,-18]], [[-45,1],[-38,1]], [[-45,11],[-38,11]], [[-45,26],[-38,26]], [[42,-23],[42,-36],[20,-36],[17,-31],[14,-31]], [[45,11],[46,29],[36,29]], [[-39,-6],[-39,1]],[[-35,29],[-35,26]], [[-27,-13],[-27,-10],[-24,-10]],[[27,-7],[27,-4],[30,-4]] ])road(path,1.68);
   }
   function tree(x,z,s,pink=false){
     if(district&&((z>=27&&z<39&&((x>10&&x<23)||(x< -15&&x> -28)))||Math.abs(x)>49&&Math.abs(x)<57||Math.abs(z+44)<3||Math.abs(z-40)<3))return;
@@ -136,8 +136,8 @@ export function build(scene,art=null){
   for(const [i,{id,x,z,w,d,h}] of lots.entries()){
     if(district)district.venue(lots[i]);
     else if(!art||id!=="visual-novel"){
-    const accent=[0x087b98,0x176668,0xce6541,0xc74037,0x334d81,0x933b9a,0x885daf,0x0b655a][i];
-    const facade=[0x73cbd0,0x9bc2b8,0xffd390,0xff8057,0x8faadb,0xfd98af,0xd9adee,0xffdf9c][i];
+    const accent=[0x087b98,0x176668,0xce6541,0xc74037,0x334d81,0x933b9a,0x885daf,0x0b655a,0x154867][i];
+    const facade=[0x73cbd0,0x9bc2b8,0xffd390,0xff8057,0x8faadb,0xfd98af,0xd9adee,0xffdf9c,0x95a3ba][i];
     const front=z+d/2, crown=i===6||i===7;
     const b=(a,y,t,W,H,D,c,ang=0)=>box(x+a,y,z+t,W,H,D,c,ang);
     b(0,.09,0,w+2,.17,d+2,0xe2ad87);b(0,.21,0,w+1.65,.1,d+1.65,stone);
@@ -192,7 +192,7 @@ export function build(scene,art=null){
     const ct=canvas.getContext('2d');ct.fillStyle='#fff4d7';ct.beginPath();ct.arc(64,64,62,0,Math.PI*2);ct.fill();
     ct.fillStyle='#'+accent.toString(16).padStart(6,'0');ct.beginPath();ct.arc(64,64,55,0,Math.PI*2);ct.fill();
     ct.fillStyle='#fff2ba';ct.font='bold 77px "Segoe UI Symbol",sans-serif';ct.textAlign='center';ct.textBaseline='middle';
-    ct.fillText(['♫','↗','▤','▶','⬡','★','✿','♦'][i],64,66);
+    ct.fillText(['♫','↗','▤','▶','⬡','★','✿','♦','⚄'][i],64,66);
     const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
     const sign=new T.Mesh(new T.PlaneGeometry(2.65,2.65),new T.MeshBasicMaterial({map:tex,alphaTest:.4}));
     sign.position.set(x,h*.84,front+.85);scene.add(sign);

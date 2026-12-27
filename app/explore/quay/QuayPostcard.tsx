@@ -26,6 +26,7 @@ const captions: Record<string, string> = {
   pivotlens: '從均線轉折和成交量篩選台股，對照 K 線與歷史訊號，看看每次入選後的走勢。',
   'print-ledger': '用一筆模擬訂單試算紙材和印量，從開單、完工一路操作到月底對帳。',
   'visual-novel': '跟著對話走進故事，看劇本如何串起角色演出、場景切換與背景音效。',
+  'borrowed-dawn': '用六顆骰子召喚守軍。今天借一顆骰守住城門，明天開戰就少一顆。試玩第一章，或讀我和 AI 一起調整戰鬥的過程。',
   'hex-grid': '帶領三人小隊進入 HD-2D 哨站，在六角棋盤上安排騎士衝鋒與弓手遠射。',
   miffy: '切換六種口形，調整 Miffy 的頭部、身體和髮絲，觀察全身動作如何連動。',
   mimi: '看看 Mimi 的肩膀、裙襬和髮梢如何擺動，再試試她先閉眼、再嘟嘴的表情。',
@@ -49,6 +50,7 @@ export default function QuayPostcard({ site, project, left, close, changeFloor, 
   const number = venues.findIndex(([id]) => id === site);
   const venue = venues[number];
   const gallery = site === galleryId;
+  const dawn = site === 'borrowed-dawn';
   const heading = project?.title ?? '綜藝攝影棚';
 
   useEffect(() => () => {
@@ -58,7 +60,7 @@ export default function QuayPostcard({ site, project, left, close, changeFloor, 
   }, [hold]);
 
   if (!venue) return null;
-  return <aside aria-label="作品明信片" className={styles.card} data-left={left} data-kind={venue[3]}
+  return <aside aria-label="作品明信片" className={styles.card} data-left={left} data-kind={venue[3]} data-dawn={dawn || undefined}
     onPointerEnter={e => { if (e.pointerType === 'mouse') hold('postcard-pointer', true); }}
     onPointerLeave={() => hold('postcard-pointer', false)}
     onFocus={() => hold('postcard-focus', true)}
@@ -66,11 +68,14 @@ export default function QuayPostcard({ site, project, left, close, changeFloor, 
     <header className={styles.header}>
       <MapPin aria-hidden="true"/>{venue[2]}
       <span className={styles.number}>No. {String(number + 1).padStart(2, '0')}</span>
-      {project?.featured && <span className={styles.featured}><Star fill="currentColor" aria-hidden="true"/>代表作</span>}
+      {project?.featured && <span className={styles.featured}><Star fill="currentColor" aria-hidden="true"/>{dawn ? '開發中' : '代表作'}</span>}
       <button type="button" className={styles.close} aria-label="關閉" onClick={close}><X/></button>
     </header>
     <div className={styles.scroll} key={site}>
-      {project ? <button type="button" className={styles.photo} aria-label="放大作品預覽"
+      {dawn && project?.caseStudy ? <Link className={styles.photo} href={project.caseStudy} aria-label="閱讀借來的明天作品介紹與開發手記">
+        <Image fill sizes="(max-width: 500px) 96vw, 450px" src={project.image} alt={project.imageAlt}/>
+        <span><ArrowRight/></span>
+      </Link> : project ? <button type="button" className={styles.photo} aria-label="放大作品預覽"
         onClick={() => { photo.current?.showModal(); hold('postcard-photo', true); }}>
         <Image key={project.id} fill sizes="(max-width: 500px) 96vw, 450px" src={project.image} alt={project.imageAlt}/>
         <span><Expand/></span>
@@ -93,13 +98,17 @@ export default function QuayPostcard({ site, project, left, close, changeFloor, 
       <Postmark/>
       <Link href="/variety">挑選節目・{varietyGames.length} 款試玩 <ArrowRight/></Link>
     </footer>}
-    {project && <footer className={styles.actions}>
+    {dawn && project?.caseStudy && <footer className={styles.actions}>
+      <a href={'/open/'+project.id} target="_blank" rel="noopener noreferrer">試玩五天 <ArrowUpRight/></a>
+      <Link href={project.caseStudy}>介紹與開發手記 <ArrowRight/></Link>
+    </footer>}
+    {!dawn && project && <footer className={styles.actions}>
       {project.casino && <button type="button" onClick={openHall}>全部遊戲</button>}
       {project.caseStudy && <Link href={project.caseStudy}>專案介紹</Link>}
       {!project.caseStudy && !project.casino && <Postmark/>}
       <a href={'/open/'+project.id} target="_blank" rel="noopener noreferrer">{projectAction(project)} <ArrowUpRight/></a>
     </footer>}
-    {project && <dialog ref={photo} className={styles.lightbox} aria-label={heading+'大圖'}
+    {!dawn && project && <dialog ref={photo} className={styles.lightbox} aria-label={heading+'大圖'}
       onKeyDown={e => e.stopPropagation()} onClose={() => hold('postcard-photo', false)}
       onClick={e => { if (e.target === e.currentTarget) photo.current?.close(); }}>
       <div className={styles.enlarged}><Image src={project.image} unoptimized alt={project.imageAlt} fill/></div>

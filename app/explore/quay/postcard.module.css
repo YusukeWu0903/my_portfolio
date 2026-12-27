@@ -32,7 +32,7 @@
 .header .close { color: var(--ink); margin-right: -6px }
 .scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin }
 .photo,.studio { position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: 16/9; background: #162d2c; border-radius: 12px }
-.card .photo { cursor: zoom-in }
+.card button.photo { cursor: zoom-in }
 .photo img,.enlarged img { object-fit: contain }
 .photo span { display: grid; place-items: center; position: absolute; bottom: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; color: white; background: #0e2929d9; border: 1px solid #fff8 }
 .photo span svg { width: 16px; height: 16px }
@@ -123,4 +123,4 @@
   .actions :is(a,button) { min-height: 40px }
 }
 .header { white-space: nowrap }
-@media (max-width: 321px) { .featured { gap: 0; font-size: 0 } }
+@media (max-width: 321px) { .featured { gap: 0; font-size: 0 } .card[data-dawn] .featured { font-size: 11px } .card[data-dawn] .featured svg { display:none } }

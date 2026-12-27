@@ -6,7 +6,7 @@ import styles from './studio.module.css';
 
 export const metadata = {
   title: '綜藝攝影棚｜明日之星・週末綜藝',
-  description: '來河岸八館的第六館，挑一款《明日之星》週末綜藝小遊戲，和節目來賓比一場。',
+  description: '來河岸九館的第六館，挑一款《明日之星》週末綜藝小遊戲，和節目來賓比一場。',
 };
 
 // A small riverside skyline, echoing the tower on the studio's map building.
@@ -46,7 +46,7 @@ export default function VarietyStudio() {
           <h1>綜藝攝影棚</h1>
         </div>
         <Station/>
-        <LayoutLink href="/" className={styles.back}><ArrowLeft size={17} aria-hidden="true"/>回河岸八館</LayoutLink>
+        <LayoutLink href="/" className={styles.back}><ArrowLeft size={17} aria-hidden="true"/>回河岸九館</LayoutLink>
       </header>
       <ul className={styles.games} aria-label="選擇節目">
         {varietyGames.map(game => <li key={game.id}>

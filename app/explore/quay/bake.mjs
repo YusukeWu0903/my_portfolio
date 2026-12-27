@@ -12,8 +12,8 @@ export function bake(){
  for(const s of world.solids.filter(s=>s.kind==='house')){
    district.venue({id:s.name,x:(s.X+s.x)/2,z:(s.Z+s.z)/2,w:s.X-s.x,d:s.Z-s.z,h:s.top});
  }
- // All four gardens use local coordinates. Their site positions remain dynamic.
- district.finish(Array.from({length:4},()=>[0,0]));
+ // All three gardens use local coordinates. Their site positions remain dynamic.
+ district.finish(Array.from({length:3},()=>[0,0]));
  const train=new T.Group();scene.add(train);district.train(train);
  const meta=[],parts=[];let offset=0;
  scene.traverse(obj=>{

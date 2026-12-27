@@ -14,7 +14,7 @@ type Layout = 'city' | 'showcase' | 'retro' | 'cyberpunk' | 'editorial';
 type Anchor = { id: string; x: number; y: number };
 type District = 'works' | 'expansion';
 const modes: [Layout, string][] = [['city', '作品街區'], ['showcase', '作品優先 · 輪播'], ['retro', 'Retro Arcade'], ['cyberpunk', 'Cyberpunk Launcher'], ['editorial', 'Fashion Editorial']];
-const names: Record<string, string> = { 'hex-grid': 'Hex Grid 戰棋', 'visual-novel': 'AI 視覺小說', pivotlens: '台股選股', 'material-library': 'AI 影音素材庫', miffy: 'Miffy', mimi: 'Mimi', eris: 'Eris', 'fruit-slot': '水果盤', 'space-crash': 'Space Crash', loteria: 'Lotería', 'water-sort': '倒水遊戲' };
+const names: Record<string, string> = { 'hex-grid': 'Hex Grid 戰棋', 'visual-novel': 'AI 視覺小說', pivotlens: '台股選股', 'material-library': 'AI 影音素材庫', miffy: 'Miffy', mimi: 'Mimi', eris: 'Eris', 'fruit-slot': '水果盤', 'space-crash': 'Space Crash', loteria: 'Lotería', 'water-sort': '倒水遊戲', 'borrowed-dawn': '借來的明天' };
 const categories = { games: '遊戲開發', tools: '工具開發', art: 'AI 美術' };
 
 export default function CityShowcase({ projects, onSwitch }: { projects: PortfolioProject[]; onSwitch: (mode: Layout) => void }) {
@@ -110,7 +110,7 @@ export default function CityShowcase({ projects, onSwitch }: { projects: Portfol
         <div className={styles.switcher}>
           <button className={styles.switchButton} type="button" aria-expanded={menu} aria-controls="city-layout-menu" onClick={() => setMenu(!menu)}>版型：作品街區 <ChevronDown size={14} /></button>
           {menu && <div className={styles.menu} style={{maxHeight:'calc(100dvh - 90px)',overflowY:'auto'}} id="city-layout-menu">
-            <LayoutLink href="/" className="block rounded-lg bg-teal-800 p-3 text-xs font-bold text-white hover:bg-teal-700">河岸八館・首頁</LayoutLink>
+            <LayoutLink href="/" className="block rounded-lg bg-teal-800 p-3 text-xs font-bold text-white hover:bg-teal-700">河岸九館・首頁</LayoutLink>
             <LayoutLink href="/explore/park" className="block rounded-lg bg-emerald-50 p-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100">河畔公園・動態街區</LayoutLink>
             <LayoutLink href="/explore" className="block rounded-lg bg-emerald-50 p-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100">HD-2D 城市探索</LayoutLink>
             {modes.map(([mode, label]) => <button key={mode} type="button" onClick={() => { setMenu(false); onSwitch(mode); }}>{label}{mode === 'city' ? ' ✓' : ''}</button>)}

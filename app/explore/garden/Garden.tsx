@@ -16,7 +16,7 @@ import QuayPostcard from '../quay/QuayPostcard';
 import {useQuayAudio} from '../quay/useQuayAudio';
 import css from './garden.module.css';
 
-const names:Record<string,string>={'material-library':'影音素材庫',pivotlens:'選股 App','print-ledger':'印務帳本','visual-novel':'視覺小說','hex-grid':'Hex Grid',variety:'綜藝攝影棚',miffy:'角色立繪館','fruit-slot':'河畔娛樂城'};
+const names:Record<string,string>={'material-library':'影音素材庫',pivotlens:'選股 App','print-ledger':'印務帳本','visual-novel':'視覺小說','hex-grid':'Hex Grid',variety:'綜藝攝影棚',miffy:'角色立繪館','fruit-slot':'河畔娛樂城','borrowed-dawn':'借來的明天'};
 const list=projects.filter(p=>names[parkSiteId(p.id)]);
 const index=list.map(project=>{
  const floor=galleryFloors.findIndex(f=>f.id===project.id)+1;
@@ -84,7 +84,7 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
    if(quay){
      const lot=parkSiteId(id);
      const rect=layer.current?.querySelector<HTMLElement>('[data-lot="'+lot+'"]')?.getBoundingClientRect();
-     setCardLeft(!centred&&rect?.width ? rect.left+rect.width/2>innerWidth/2 : ['visual-novel','hex-grid','variety','fruit-slot'].includes(lot));
+     setCardLeft(!centred&&rect?.width ? rect.left+rect.width/2>innerWidth/2 : ['visual-novel','hex-grid','variety','fruit-slot','borrowed-dawn'].includes(lot));
      if(id!==choice)play('flip');
    }
    select(id);
@@ -109,15 +109,22 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
      setPanel('games');pin(how==='tap');return
    }
    preview(id);pin(how!=='hover');
+   if(quay && id==='borrowed-dawn' && how!=='hover' && innerWidth<=900){setCardLeft(true);focusLot(id)}
  }
  const handlePick=useEffectEvent(pick);
  const {recordActivity,hold}=useIdleProjectPreview(ids,tour&&!status&&!pinned&&!panel,id=>{
    preview(id,true);focusLot(id);
  },parkSiteId);
+ const openRequestedVenue=useEffectEvent(()=>{
+   if(quay && new URLSearchParams(location.search).get('venue')==='borrowed-dawn'){
+     preview('borrowed-dawn',true);pin(true);focusLot('borrowed-dawn');
+   }
+ });
  function focusLot(id:string){
    const key=parkSiteId(id);
    const el=layer.current?.querySelector<HTMLElement>('[data-lot="'+key+'"]');
    if(!el)return;
+   if(quay && key==='borrowed-dawn'){cam.current?.focusFortress(Number(el.dataset.x), Number(el.dataset.z));return}
    cam.current?.focus(Number(el.dataset.x),Number(el.dataset.z)+(innerWidth<760?5:0),1.55)
  }
  useEffect(()=>{
@@ -129,7 +136,7 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
        const el=layer.current!.querySelector<HTMLElement>('[data-lot="'+lot.id+'"]')!;
        el.dataset.x=String(lot.x);el.dataset.z=String(lot.z)
      }
-     cam.current=start(canvas.current!,layer.current!,handlePick,dismiss,art,arrival);ready('');
+     cam.current=start(canvas.current!,layer.current!,handlePick,dismiss,art,arrival);ready('');openRequestedVenue();
    }).catch(err=>{console.error(err);if(active)ready('無法啟動 3D 地圖，請開啟硬體加速或返回原版')});
    return ()=>{active=false;cam.current?.dispose();cam.current=null}
  },[refined,quay]);
@@ -143,12 +150,12 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
    <canvas aria-label="立體公園，拖曳移動、Shift 加拖曳旋轉" ref={canvas}/>
    <div className={css.labels} ref={layer}>
     {Object.entries(names).map(([id,name],i)=><button hidden key={id} data-lot={id} aria-pressed={site===id} onPointerEnter={e=>{if(e.pointerType==='mouse')pick(id,'hover')}} onPointerLeave={cancelHover} onClick={()=>pick(id,'click')}>
-     <i style={{background:['#208876','#208876','#208876','#dc673d','#dc673d','#dc673d','#9761be','#e9a542'][i]}}/>{quay&&id==="hex-grid"?"六角戰棋":name}{id===galleryId&&<b>3 層</b>}{id===casinoId&&<b>{casinoGames.length} 款</b>}{id==='variety'&&<b>{varietyGames.length} 款</b>}
+     <i style={{background:['#208876','#208876','#208876','#dc673d','#dc673d','#dc673d','#9761be','#e9a542','#dc673d'][i]}}/>{quay&&id==="hex-grid"?"六角戰棋":name}{id===galleryId&&<b>3 層</b>}{id===casinoId&&<b>{casinoGames.length} 款</b>}{id==='variety'&&<b>{varietyGames.length} 款</b>}
     </button>)}
    </div>
    {quay&&<QuayTour key={tourReset} onFocus={id=>{clear();setTour(false);const el=layer.current?.querySelector<HTMLElement>('[data-lot="'+id+'"]');if(el)cam.current?.focus(Number(el.dataset.x),Number(el.dataset.z),3.4)}}/>}
    <div className={css.brand}><strong>Y.</strong> YUSUKE<span> / PORTFOLIO</span></div>
-   <nav className={css.districts} aria-label="街區定位">{(quay?([["全區",0,0],["工具園區",-25,-19],["遊戲開發",26,-12],["角色館",-21,20],["娛樂城",17,21]] as typeof districts):refined?([['中央公園',-6,2],['運河',6,-2],['小劇場',17,-12],['全區',0,0]] as typeof districts):districts).map(([name,x,z])=><button key={name} onClick={()=>{clear();if(quay){resetTour(v=>v+1);setTour(false)}if((refined||quay)&&name==='全區')cam.current?.home();else if(quay)cam.current?.focus(x,z,z>0?3:innerWidth<760?1.25:1.72);else cam.current?.focus(x,z,refined?(name==='小劇場'?3.9:3.1):innerWidth<760&&z<0?1.02:1.48)}}>{name}</button>)}</nav>
+   <nav className={css.districts} aria-label="街區定位">{(quay?([["全區",0,0],["工具園區",-25,-19],["遊戲開發",29,-6],["角色館",-21,20],["娛樂城",17,21]] as typeof districts):refined?([['中央公園',-6,2],['運河',6,-2],['小劇場',17,-12],['全區',0,0]] as typeof districts):districts).map(([name,x,z])=><button key={name} onClick={()=>{clear();if(quay){resetTour(v=>v+1);setTour(false)}if((refined||quay)&&name==='全區')cam.current?.home();else if(quay)cam.current?.focus(x,z,z>0?3:innerWidth<760?1.25:1.72);else cam.current?.focus(x,z,refined?(name==='小劇場'?3.9:3.1):innerWidth<760&&z<0?1.02:1.48)}}>{name}</button>)}</nav>
    <div className={css.tools}>
     {quay&&<button data-sound="" aria-pressed={audible} aria-label={audioLabel} title={audioLabel} onClick={toggle}>
       {pending?<LoaderCircle className={css.loadingAudio}/>:audible?<Volume2/>:<VolumeX/>}
@@ -180,8 +187,9 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
      {studioKeywords.includes(q.trim().toLowerCase())&&<button className={css.row} onClick={()=>{setPanel('');pin(true);preview('variety',true);focusLot('variety')}}>綜藝攝影棚・明日之星</button>}
      {index.filter(item=>item.keywords.includes(q.trim().toLowerCase())).map(({project:p})=><button className={css.row} key={p.id} onClick={()=>{setPanel('');pin(true);preview(p.id,true);focusLot(p.id)}}>{p.title}</button>)}</>:panel==='menu'?<>
      <h2>切換版型</h2>
+     <Link href="/projects/borrowed-dawn">借來的明天・開發手記</Link>
      <Link href="/variety">綜藝攝影棚・週末綜藝</Link>
-     {!quay&&<><LayoutLink href="/">河岸八館・首頁</LayoutLink>{refined&&<Link href="/explore/garden">立體街區・原型版</Link>}<Link href="/explore/central">中央公園・插畫版</Link></>}
+     {!quay&&<><LayoutLink href="/">河岸九館・首頁</LayoutLink>{refined&&<Link href="/explore/garden">立體街區・原型版</Link>}<Link href="/explore/central">中央公園・插畫版</Link></>}
      <LayoutLink href="/explore/park">河畔公園</LayoutLink>
      <LayoutLink href="/explore">HD-2D 城市探索</LayoutLink>
      <LayoutLink href="/classic">原版作品街區與其他版型</LayoutLink>

@@ -6,7 +6,7 @@ import { projects } from '../app/data/projects.ts';
 import { venues } from '../app/explore/quay/venues.ts';
 
 test('six public weekend games share the sixth venue, separate from the casino', () => {
-  assert.equal(venues.length, 8);
+  assert.equal(venues.length, 9);
   assert.equal(venues[5][0], 'variety');
   assert.deepEqual(varietyGames.map(game => game.id), [
     'baseball', 'quiz-bingo', 'demon-notes', 'memory-match', 'shuffleboard', 'egg-farm',

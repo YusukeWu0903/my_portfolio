@@ -3,6 +3,7 @@ import {architecture} from './architecture.js';
 import {grove} from './foliage.js';
 import {west} from './west.js';
 import {east} from './east.js';
+import {fortress} from './fortress.js';
 import {south} from './south.js';
 
 
@@ -94,7 +95,7 @@ function square({cyl,box,ball,plant,shadow},id){
 }
 
 function garden({box,plant,beam,shadow},id){
-  // Temporary community gardens occupy the four unassigned plots.
+  // Temporary community gardens occupy the unassigned plots.
   const seed=Number(id);
   for(const s of signs){
     box(s*4.66,.19,0,.26,.35,6.6,wood);
@@ -189,7 +190,7 @@ export function createDistrict(){
    },
    venue(lot){
      if(lot.id==='visual-novel')return;
-     const painter=['hex-grid','variety'].includes(lot.id)?east:['miffy','fruit-slot'].includes(lot.id)?south:west;
+     const painter=lot.id==='borrowed-dawn'?fortress:['hex-grid','variety'].includes(lot.id)?east:['miffy','fruit-slot'].includes(lot.id)?south:west;
      place(lot,painter);
    },
    finish(reserves){

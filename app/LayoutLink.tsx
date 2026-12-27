@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 type Props = {
-  href: '/' | '/explore/park' | '/explore' | '/classic';
+  href: '/' | '/?venue=borrowed-dawn' | '/explore/park' | '/explore' | '/classic';
   className?: string;
   children: ReactNode;
 };

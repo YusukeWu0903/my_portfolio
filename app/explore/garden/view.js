@@ -63,6 +63,8 @@ export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{}){
  const current=initial?{...initial}:{x:0,z:-3.8,a:-.13,scale:1,tilt:.82},goal={...current};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function resize(){
+   // The observer also reports the initial size. It must not dismiss a bookmarked postcard.
+   if (w===canvas.clientWidth && h===canvas.clientHeight) return;
    w=canvas.clientWidth;h=canvas.clientHeight;
    const ratio=Math.min(1.65,devicePixelRatio,Math.sqrt(2400000/(w*h)));
    renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);target.setSize(Math.round(w*ratio),Math.round(h*ratio));
@@ -133,7 +135,7 @@ export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{}){
  function zoom(f){goal.scale=clamp(goal.scale*f,.82,art?4.6:3.4);onDismiss()}
  function pan(dx,dy){
    const s=Math.sin(current.a),c=Math.cos(current.a);dy/=Math.sin(current.tilt);
-   goal.x=clamp(current.x-(dx*c+dy*s)/unit,-36,36);goal.z=clamp(current.z-(-dx*s+dy*c)/unit,-28,29);
+   goal.x=clamp(current.x-(dx*c+dy*s)/unit,-36,42);goal.z=clamp(current.z-(-dx*s+dy*c)/unit,-28,29);
    current.x=goal.x;current.z=goal.z;dirty=true;
  }
  const distance=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
@@ -174,6 +176,17 @@ export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{}){
   zoom,rotate(dir){onDismiss();goal.a+=dir*Math.PI/6},
   aerial(){onDismiss();overview=!overview;goal.tilt=overview?1.42:.82;goal.scale=overview?.88:1},
   home(){onDismiss();overview=false;Object.assign(goal,{x:0,z:-3.8,a:-.13,scale:1,tilt:.82})},
+  focusFortress(x,z){
+   // Keep the whole gate above the bottom sheet or beside its desktop counterpart.
+   const bottom=(w<=640 || (w<=900 && w<h)) && !(w>=558 && h<=500);
+   const scale=bottom?(h<670?1.25:1.55):2.05;
+   const pixels=unit/current.scale*scale, tilt=.66;
+   const right=bottom?0:w*(w<=900?.234:.166)/pixels;
+   const down=bottom?(h*.21/pixels-3.8*Math.cos(tilt))/Math.sin(tilt):-4;
+   const c=Math.cos(goal.a),s=Math.sin(goal.a);
+   Object.assign(goal,{x:x-c*right+s*down,z:z+s*right+c*down,scale,tilt});
+   overview=false;
+  },
   focus(x,z,scale=1.5){Object.assign(goal,{x,z,scale,tilt:art?.59:.82});
    if(quay&&scale>=3){
      const lot=lots.find(l=>l.x===x&&l.z===z);

@@ -8,4 +8,5 @@ export const venues = [
   ['variety', '綜藝攝影棚', '遊戲開發', 'games'],
   ['fruit-slot', '河畔娛樂城', '河畔娛樂城', 'casino'],
   ['miffy', '角色立繪館', '角色立繪館', 'gallery'],
+  ['borrowed-dawn', '借來的明天', '遊戲開發', 'games'],
 ] as const;

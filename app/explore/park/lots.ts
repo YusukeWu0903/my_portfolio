@@ -27,6 +27,8 @@ const footprints: Record<string,number[][]> = {
   'material-library': [[87,130],[137,113],[144,95],[211,78],[259,95],[262,108],[312,128],[312,226],[164,278],[87,231]],
   'print-ledger': [[1255,179],[1287,133],[1328,112],[1436,138],[1460,186],[1450,251],[1411,293],[1259,255]],
   [galleryId]: [[972,533],[1028,509],[1088,510],[1134,527],[1134,636],[1091,661],[972,648]],
+  // The observatory by the west path is vacant in this illustration.
+  'borrowed-dawn': [[75,826],[105,818],[105,797],[114,790],[122,766],[142,747],[168,744],[189,748],[208,764],[220,792],[228,801],[228,812],[262,823],[262,893],[232,899],[230,911],[125,921],[75,897]],
   'water-sort': [[1230,797],[1328,748],[1411,765],[1411,787],[1455,801],[1455,869],[1357,922],[1230,884]],
 };
 // Only explicitly placed sites get a building. Unassigned projects stay in search.
@@ -36,7 +38,10 @@ export const parkLots = projects.flatMap<Landmark>(project => {
   if (!shape) return [];
   const xs = shape.map(p=>p[0]), ys = shape.map(p=>p[1]);
   const y = Math.min(...ys)-6;
-  const name = project.casino ? casinoName : project.id === galleryId ? galleryName : landmarks.find(p=>p.project.id===project.id)?.name ?? project.title.split('·')[0].trim();
+  const name = project.casino ? casinoName
+    : project.id === galleryId ? galleryName
+    : project.id === 'borrowed-dawn' ? '借來的明天'
+    : landmarks.find(p=>p.project.id===project.id)?.name ?? project.title.split('·')[0].trim();
   return [{project, name,
     x:(Math.min(...xs)+Math.max(...xs))/2, y, centerY:(y+Math.max(...ys))/2, shape}];
 });

@@ -213,7 +213,7 @@ export default function Explorer({park = false}: {park?:boolean}) {
     </div>
     {panel==='menu' && <nav className={styles.panel} aria-label="城市選單">
       <h2>版型切換</h2>
-      <LayoutLink href="/"><LayoutGrid size={17}/>河岸八館・首頁</LayoutLink>
+      <LayoutLink href="/"><LayoutGrid size={17}/>河岸九館・首頁</LayoutLink>
       <button onClick={() => setPanel(null)}><Check size={18}/>{park ? '河畔公園' : 'HD-2D 城市探索'}</button>
       <LayoutLink href={park ? '/explore' : '/explore/park'}><LayoutGrid size={17}/>{park ? 'HD-2D 城市探索' : '河畔公園・動態街區'}</LayoutLink>
       <LayoutLink href="/classic"><LayoutGrid size={17}/>原版作品街區與其他版型</LayoutLink>
