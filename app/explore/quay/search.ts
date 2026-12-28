@@ -19,7 +19,8 @@ const entries = venues.flatMap(([site, name, district, kind]) => {
 
   return projects.filter(p => parkSiteId(p.id) === site).map(project => {
     const floor = galleryFloors.findIndex(f => f.id === project.id) + 1;
-    const aliases = floor ? ['角色館', '動態立繪', '互動美術', floor + 'F', floor + '樓']
+    const aliases = project.id === 'hex-grid' ? ['邊境集結', '雨夜商店街', '王國戰記']
+      : floor ? ['角色館', '動態立繪', '互動美術', floor + 'F', floor + '樓']
       : project.casino ? ['賭場', '休閒博弈', '休閒博奕', project.casino.name] : [];
     const subtitle = floor ? name + ' · ' + floor + 'F' : project.casino ? name : district + ' · ' + name;
     return {

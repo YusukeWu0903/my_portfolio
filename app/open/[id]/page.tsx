@@ -2,9 +2,10 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { projects } from '../../data/projects';
+import HexBattlefields from '../HexBattlefields';
 import OpeningProject from './OpeningProject';
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ field?: string }> };
 
 async function getProject(params: Props['params']) {
   const { id } = await params;
@@ -26,8 +27,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function OpenProjectPage({ params }: Props) {
+export default async function OpenProjectPage({ params, searchParams }: Props) {
   const project = await getProject(params);
+
+  if (project.id === 'hex-grid') {
+    return <HexBattlefields project={project} field={(await searchParams).field} />;
+  }
 
   if (project.desktopDownload) {
     return (

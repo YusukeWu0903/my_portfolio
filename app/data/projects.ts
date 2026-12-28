@@ -28,6 +28,7 @@ export type PortfolioProject = {
 };
 
 export const projectAction = (project: PortfolioProject) =>
+  project.id === 'hex-grid' ? '選擇戰場' :
   project.playable || project.desktopDownload ? '直接遊玩' : '查看作品';
 
 export const getCityDistrict = (project: PortfolioProject): CityDistrict => project.cityDistrict ?? 'works';
@@ -43,7 +44,7 @@ export const projects: PortfolioProject[] = [
     icon: '/project-icons/hex-grid.png',
     title: 'Hex Grid 戰棋遊戲',
     category: 'games',
-    description: '帶領艾爾、雷昂與琳恩在「邊境集結」的 HD-2D 哨站交鋒。沿用首關預設編隊，體驗騎士衝鋒與弓手遠射。其他編隊與後續關卡使用 2D 戰棋地圖。',
+    description: '在「邊境集結」指揮騎兵與弓手，或到「雨夜商店街」飛簷走壁。兩種風格的 HD-2D 戰棋，一場王國戰役與一場都市獵妖戰。',
     tags: ['Godot 4', 'GDScript', 'Tactical RPG'],
     link: 'https://game-hex-grid-4bj7.vercel.app/',
     desktopDownload: 'https://github.com/YusukeWu0903/game-hex-grid/releases/download/preview-20261225-5b1d18e/HexTactics-Windows-x64-20261225-5b1d18e.zip',

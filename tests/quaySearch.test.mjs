@@ -16,7 +16,7 @@ const ids = query => searchQuay(query).map(item => item.id);
 
 test('the label on every quay building resolves to its postcard', () => {
   for (const [site, name] of venues) assert.ok(ids(name).includes(site), name);
-  for (const word of ['六角戰棋', '六角', '戰棋', 'Hex Grid', 'HEX-GRID', 'HD-2D', 'ＨＤ２Ｄ', ' Godot 4 ']) {
+  for (const word of ['六角戰棋', '六角', '戰棋', '邊境集結', '雨夜商店街', '王國戰記', 'Hex Grid', 'HEX-GRID', 'HD-2D', 'ＨＤ２Ｄ', ' Godot 4 ']) {
     assert.deepEqual(ids(word), ['hex-grid'], word);
   }
   assert.deepEqual(ids('工具園區'), ['material-library', 'pivotlens', 'print-ledger']);

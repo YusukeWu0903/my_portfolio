@@ -1,0 +1,71 @@
+body:has(.hall) > nav, body:has(.player) > nav { display:none }
+.hall,.player { min-height:100dvh; background:#0b1116; color:#faf5e9 }
+.hall {
+  padding:0 5vw 44px;
+  background:radial-gradient(ellipse at 4% 48%,#45352270,transparent 53%),
+    radial-gradient(ellipse at 98% 50%,#0e454b66,transparent 52%),#0a1016;
+}
+.hall header,.brand,.bar,.player footer,.hall header a,.player a,.card strong { display:flex; align-items:center; gap:9px }
+.hall header,.inner { max-width:1192px; margin:auto }
+.hall header,.player footer { justify-content:space-between }
+.hall header { height:64px; border-bottom:1px solid #ffffff25; font-size:14px }
+.hall header span { color:#bdc7cc; letter-spacing:.08em; font-size:13px }
+.inner { padding-top:clamp(24px,5vh,66px) }
+.brand { justify-content:center; color:#e8cc91; font-size:13px; font-weight:700; letter-spacing:.32em }
+.brand::before,.brand::after { content:''; width:50px; height:1px; background:#e8cc9180; margin-inline:8px }
+.hall h1,.card h2 { font-family:"Noto Serif TC","PMingLiU",serif; font-weight:900; line-height:1.2 }
+.hall h1 { font-size:clamp(34px,4vw,52px); text-align:center; letter-spacing:.15em; padding-left:.15em; margin:12px 0 clamp(22px,4vh,48px) }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,2.2vw,36px) }
+.card {
+  --accent:#f0cc84;
+  display:flex; flex-direction:column; border:1px solid color-mix(in srgb,var(--accent) 44%,transparent);
+  border-radius:6px; background:linear-gradient(145deg,#151e26,color-mix(in srgb,var(--accent) 7%,#0b1116));
+  overflow:hidden; transition:border-color .2s,transform .2s;
+}
+.card[data-field=rain] { --accent:#76ebd5 }
+.card img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border-bottom:2px solid var(--accent) }
+.copy { display:flex; flex-direction:column; flex:1; padding:clamp(18px,2vw,30px) }
+.copy span { font-size:13px; letter-spacing:.15em; color:var(--accent); font-weight:700 }
+.copy h2 { font-size:clamp(28px,2.6vw,38px); margin:8px 0 12px; letter-spacing:.06em }
+.copy p { font-size:16px; line-height:1.7; margin-bottom:22px; color:#d3d9db; text-wrap:pretty }
+.card strong { justify-content:space-between; padding:12px 18px; color:#11191f; background:var(--accent); border-radius:3px; margin-top:auto; letter-spacing:.09em }
+.card:hover { border-color:var(--accent) }
+@media (prefers-reduced-motion:no-preference) { .card:hover { transform:translateY(-4px) } }
+.hall a:focus-visible,.player a:focus-visible { outline:3px solid white; outline-offset:4px }
+.hall header a:hover,.player a:hover { text-decoration:underline }
+.player { --top:48px; background:#070a0d }
+.bar { height:var(--top); gap:24px; padding:0 2vw; background:#121a21 }
+.bar h1,.player h2 { font-weight:bold }
+.player a { color:#f2d599; min-height:36px; font-size:14px; font-weight:bold }
+.player p { color:#c4d1d5; font-size:14px }
+.bar a:last-child { margin-left:auto }
+.player iframe { display:block; border:0; width:100%; height:calc(100dvh - var(--top)); background:black }
+.player footer { flex-wrap:wrap; padding:20px 3vw }
+@media(max-width:990px) { .bar p { display:none } }
+@media(max-width:740px) {
+  .grid { grid-template-columns:1fr }
+  .hall header { height:48px }
+  .copy p { font-size:14px; margin-bottom:14px }
+  .bar { gap:12px; padding:0 12px }
+  .bar h1,.bar a { font-size:13px }
+}
+@media(max-height:540px) {
+  .player { --top:36px }
+  .inner { padding-top:12px }
+  .brand { display:none }
+  .hall h1 { font-size:26px; margin:0 0 12px }
+}
+.touchHint { display:none }
+@media (any-pointer:coarse) and (orientation:portrait) and (max-aspect-ratio:4/5) {
+  .player[data-battle=rain] { position:relative }
+  .touchHint {
+    display:block; position:absolute; pointer-events:none;
+    inset-inline:7%; top:calc((100dvh + var(--top) - 56.3vw) / 4);
+    text-align:center; color:#79ecd7; transform:translateY(-40%);
+  }
+  .touchHint p { margin:6px auto 0; max-width:26em; line-height:1.55 }
+}
+@media (any-pointer:coarse) {
+  .player[data-battle=rain] .bar p { display:none }
+  .player[data-battle=rain] iframe { touch-action:none }
+}
