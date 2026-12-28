@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import { ArrowRight, ArrowUpRight, Expand, GalleryVerticalEnd, MapPin, Star, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Expand, GalleryVerticalEnd, MapPin, Pause, Play, Star, X } from 'lucide-react';
 import { projectAction, type PortfolioProject } from '../../data/projects';
 import { varietyGames } from '../../data/variety';
 import { galleryFloors, galleryId } from '../park/lots';
@@ -18,6 +18,9 @@ type Props = {
   changeFloor: (id: string) => void;
   openHall: () => void;
   hold: (source: string, active: boolean) => void;
+  tour: 'off' | 'running' | 'paused';
+  toggleTour: () => void;
+  visit: (id: string) => void;
 };
 
 // Short, visitor-facing copy for the map. New entries fall back to the catalogue.
@@ -45,8 +48,9 @@ function Postmark() {
   </svg>;
 }
 
-export default function QuayPostcard({ site, project, left, close, changeFloor, openHall, hold }: Props) {
+export default function QuayPostcard({ site, project, left, close, changeFloor, openHall, hold, tour, toggleTour, visit }: Props) {
   const photo = useRef<HTMLDialogElement>(null);
+  const contents = useRef<HTMLDivElement>(null);
   const number = venues.findIndex(([id]) => id === site);
   const venue = venues[number];
   const gallery = site === galleryId;
@@ -61,23 +65,36 @@ export default function QuayPostcard({ site, project, left, close, changeFloor, 
 
   if (!venue) return null;
   return <aside aria-label="作品明信片" className={styles.card} data-left={left} data-kind={venue[3]} data-dawn={dawn || undefined}
-    onPointerEnter={e => { if (e.pointerType === 'mouse') hold('postcard-pointer', true); }}
+    onPointerOver={e => {
+      if (e.pointerType === 'mouse') hold('postcard-pointer', !(e.target as Element).closest('[data-tour-toggle]'));
+    }}
     onPointerLeave={() => hold('postcard-pointer', false)}
-    onFocus={() => hold('postcard-focus', true)}
+    onFocus={e => hold('postcard-focus', !e.target.closest('[data-tour-toggle]'))}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) hold('postcard-focus', false); }}>
     <header className={styles.header}>
       <MapPin aria-hidden="true"/>{venue[2]}
       <span className={styles.number}>No. {String(number + 1).padStart(2, '0')}</span>
       {project?.featured && <span className={styles.featured}><Star fill="currentColor" aria-hidden="true"/>{dawn ? '開發中' : '代表作'}</span>}
+      {tour !== 'off' ? <button type="button" data-tour-toggle="" className={styles.playback}
+        aria-label={tour === 'running' ? '暫停導覽' : '繼續導覽'} onClick={toggleTour}>
+        {tour === 'running' ? <><Pause aria-hidden="true"/>暫停</> : <><Play aria-hidden="true"/>繼續</>}
+      </button> : <nav aria-label="切換場館" className={styles.steps}>
+        <button type="button" aria-label="上一館" onClick={() => visit(venues[(number + venues.length - 1) % venues.length][0])}><ChevronLeft/></button>
+        <button type="button" aria-label="下一館" onClick={() => visit(venues[(number + 1) % venues.length][0])}><ChevronRight/></button>
+      </nav>}
       <button type="button" className={styles.close} aria-label="關閉" onClick={close}><X/></button>
     </header>
-    <div className={styles.scroll} key={site}>
+    <div ref={contents} className={styles.scroll} key={site}>
       {dawn && project?.caseStudy ? <Link className={styles.photo} href={project.caseStudy} aria-label="閱讀借來的明天作品介紹與開發手記">
-        <Image fill sizes="(max-width: 500px) 96vw, 450px" src={project.image} alt={project.imageAlt}/>
+        <Image key={project.id} fill sizes="(max-width: 500px) 96vw, 450px" src={project.image} alt={project.imageAlt}
+          loading="eager" onLoad={e => { e.currentTarget.dataset.ready = 'true'; }}
+          onError={e => { e.currentTarget.dataset.ready = 'false'; }}/>
         <span><ArrowRight/></span>
       </Link> : project ? <button type="button" className={styles.photo} aria-label="放大作品預覽"
         onClick={() => { photo.current?.showModal(); hold('postcard-photo', true); }}>
-        <Image key={project.id} fill sizes="(max-width: 500px) 96vw, 450px" src={project.image} alt={project.imageAlt}/>
+        <Image key={project.id} fill sizes="(max-width: 500px) 96vw, 450px" src={project.image} alt={project.imageAlt}
+          loading="eager" onLoad={e => { e.currentTarget.dataset.ready = 'true'; }}
+          onError={e => { e.currentTarget.dataset.ready = 'false'; }}/>
         <span><Expand/></span>
       </button> : <Link className={styles.studio} href="/variety" aria-label="進入綜藝攝影棚">
         {varietyGames.map(game => <Image key={game.id} src={game.image} width={160} height={90}
@@ -85,9 +102,12 @@ export default function QuayPostcard({ site, project, left, close, changeFloor, 
       </Link>}
       {gallery && <nav data-floors="" aria-label="角色館樓層" className={styles.floors}>
         {galleryFloors.map((f, i) => <button type="button" key={f.id}
-          aria-pressed={project?.id === f.id} onClick={() => changeFloor(f.id)}>{i+1}F {f.name}</button>)}
+          aria-pressed={project?.id === f.id} onClick={() => {
+            if (contents.current) contents.current.scrollTop = 0;
+            changeFloor(f.id);
+          }}>{i+1}F {f.name}</button>)}
       </nav>}
-      <div className={styles.copy}>
+      <div className={styles.copy} key={project?.id}>
         <h2>{heading}</h2>
         <p>{project ? (captions[project.id] ?? project.casino?.tagline ?? project.description)
           : '《明日之星》週末綜藝開錄！挑一款節目，和來賓拚長打、比記憶，或是一起搶金蛋。'}</p>

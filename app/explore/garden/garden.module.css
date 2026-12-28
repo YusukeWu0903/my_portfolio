@@ -46,6 +46,22 @@
 .actions a:last-child,.floors button[aria-pressed=true]{background:var(--green);color:white}
 .row{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid #dddfcf}
 .card input{width:82%;padding:10px 4px;background:transparent}
+.indexButton { display: none }
+.app .labels button:focus-visible { outline: 3px solid #f99d34; outline-offset: 3px }
+@media (max-width: 900px), (pointer: coarse) {
+ .overview { display: none }
+ .districts .indexButton {
+   display: inline-flex;
+   align-items: center;
+   gap: 5px;
+   color: var(--green);
+   background: #ffdfa2;
+ }
+ .indexButton svg { width: 15px; height: 15px }
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 640px) {
+ .app[data-quay=true]:has(aside[data-kind]) :is(.tour,.controls,nav[aria-label="逐館近看"]) { visibility: hidden }
+}
 @media(min-width:901px){.card[data-left=true]{left:var(--edge);right:auto}}
 @media(max-width:900px){
  .app{--edge:12px}

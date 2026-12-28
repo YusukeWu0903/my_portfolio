@@ -1,4 +1,5 @@
 .card {
+  container-type: inline-size;
   --ink: #103b35;
   --accent: #13735f;
   --tint: #dfeee3;
@@ -34,6 +35,15 @@
 .photo,.studio { position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: 16/9; background: #162d2c; border-radius: 12px }
 .card button.photo { cursor: zoom-in }
 .photo img,.enlarged img { object-fit: contain }
+.photo:has(img:not([data-ready]))::before {
+  content: "載入作品預覽中…";
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  font-size: 13px;
+  color: #fffcef;
+}
 .photo span { display: grid; place-items: center; position: absolute; bottom: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; color: white; background: #0e2929d9; border: 1px solid #fff8 }
 .photo span svg { width: 16px; height: 16px }
 .photo:focus-visible,.floors button:focus-visible { outline-offset: -3px }
@@ -98,7 +108,7 @@
   .featured { margin-left: 2px; padding: 4px 6px }
 }
 @media (max-width: 640px) and (max-height: 650px) {
-  .card,.card[data-left=true] { max-height: min(70dvh,100% - 78px) }
+  .card,.card[data-left=true] { max-height: min(60dvh,100% - 110px) }
   .tech { display: none }
   .copy { padding: 8px 3px }
   .copy p { font-size: 13px }
@@ -123,4 +133,45 @@
   .actions :is(a,button) { min-height: 40px }
 }
 .header { white-space: nowrap }
-@media (max-width: 321px) { .featured { gap: 0; font-size: 0 } .card[data-dawn] .featured { font-size: 11px } .card[data-dawn] .featured svg { display:none } }
+@media (max-width: 321px) { .featured { gap: 0; font-size: 0 } }
+.steps { display: none }
+.header .playback {
+  margin-left: auto;
+  min-height: 38px;
+  padding: 0 12px;
+  gap: 5px;
+  display: flex;
+  align-items: center;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #fffcef;
+  font-size: 13px;
+}
+.header .playback svg { width: 15px; height: 15px }
+.header .playback + .close { margin-left: 0 }
+.header .close { flex-shrink: 0 }
+@media (max-width: 900px), (pointer: coarse) {
+  .steps { display: flex; margin-left: auto; color: var(--ink) }
+  .steps button { display: grid; place-items: center; width: 40px; height: 42px; border-radius: 50% }
+  .steps button:active { background: var(--tint) }
+  .steps + .close { margin-left: 0 }
+}
+@container (max-width: 375px) {
+  .header { gap: 4px; padding-left: 0 }
+  .header .featured { font-size: 0; gap: 0; padding: 5px }
+  .card[data-dawn] .featured { font-size: 11px; padding: 4px 5px }
+  .card[data-dawn] .featured svg { display: none }
+}
+@container (max-width: 320px) {
+  .header { gap: 2px; padding-left: 0; font-size: 12px }
+  .header .number { font-size: 12px; padding-left: 6px }
+  .header > svg { display: none }
+}
+@media (max-width: 640px) and (min-height: 501px) and (max-height: 650px) {
+  .card[data-kind="gallery"] .photo { max-height: 17dvh }
+}
+@media (min-width: 558px) and (max-height: 500px) {
+  .scroll:has(.floors) { grid-template-rows: minmax(0,1fr) auto; overflow: hidden }
+  .scroll:has(.floors) .copy { max-height: 100%; overflow-y: auto; overscroll-behavior: contain }
+  .scroll:has(.floors) .photo { max-height: 100% }
+}

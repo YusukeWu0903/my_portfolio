@@ -1,15 +1,14 @@
 'use client';
-import {useState} from 'react';
 import {ChevronLeft,ChevronRight} from 'lucide-react';
 import styles from './quay.module.css';
 
 import {venues as tour} from './venues';
 
-export default function QuayTour({onFocus}:{onFocus:(id:string)=>void}){
- const [last,setLast]=useState(-1);
+export default function QuayTour({stop,onFocus}:{stop:string,onFocus:(id:string)=>void}){
+ const last=tour.findIndex(([id])=>id===stop);
  function step(direction:number){
    const i=((last<0&&direction<0?0:last)+direction+tour.length)%tour.length;
-   setLast(i);onFocus(tour[i][0]);
+   onFocus(tour[i][0]);
  }
  return <nav className={styles.tour} aria-label="逐館近看">
    <button aria-label="上一棟" onClick={()=>step(-1)}><ChevronLeft/></button>

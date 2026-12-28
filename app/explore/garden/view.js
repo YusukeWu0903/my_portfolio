@@ -72,21 +72,46 @@ export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{}){
  }
  const obs=new ResizeObserver(resize);obs.observe(canvas);resize();
  const projected=new T.Vector3();
+ let framed=null;
+ const baseUnit=()=>Math.max(h/96,w/155,Math.min(w/92,h/70),Math.min(w/44,h/82));
+ function unframe(){framed=null;dirty=true}
+ // Frame the landmark in the remaining map area, even after the user rotates.
+ // The camera's local right and down axes are orthogonal on the ground plane.
+ function frame(id,overlay){
+   const lot=lots.find(l=>l.id===id);
+   if(!lot||w>900||!quay)return unframe();
+   framed=lot;
+   const side=overlay.tagName==='ASIDE'&&w>=558&&(h<=500||(w>640&&w>h));
+   const space=side?w-overlay.offsetWidth-12:w;
+   const cx=side?(overlay.dataset.left==='true'?w-space/2:space/2):w/2;
+   const top=h<=500?62:116;
+   const bottom=side?h-(h<=500?110:70):overlay.offsetTop;
+   const tilt=.64, s=Math.sin(tilt), c=Math.cos(tilt);
+   const roof=(lot.h+1.1)*c+lot.d*.5*s;
+   const depth=lot.d*.5*s;
+   const pixels=Math.max(.75*baseUnit(),Math.min(2.12*baseUnit(),(space-28)/(lot.w+4),(bottom-top-54)/(roof+depth)));
+   const groundY=(top+42+bottom+pixels*(roof-depth))/2;
+   const dx=(cx-w/2)/pixels, dz=(groundY-h/2)/(pixels*s);
+   const sin=Math.sin(goal.a),cos=Math.cos(goal.a);
+   Object.assign(goal,{x:lot.x-dx*cos-dz*sin,z:lot.z+dx*sin-dz*cos,scale:pixels/baseUnit(),tilt});
+   overview=false;dirty=true;
+ }
  function project(){
-   unit=Math.max(h/96,w/155,Math.min(w/92,h/70),Math.min(w/44,h/82))*current.scale;
+   unit=baseUnit()*current.scale;
    cam.left=-w/unit/2;cam.right=-cam.left;cam.top=h/unit/2;cam.bottom=-cam.top;
    const {x,z,a,tilt}=current, r=100*Math.cos(tilt);
    cam.position.set(x+Math.sin(a)*r,100*Math.sin(tilt),z+Math.cos(a)*r);
    cam.lookAt(x,0,z);cam.updateProjectionMatrix();cam.updateMatrixWorld();
    const taken=[];
    for(const {el,lot} of labels){
+     if(framed&&framed!==lot){el.hidden=true;continue}
      projected.set(lot.x,lot.h+1.1,lot.z).project(cam);
      const lift=quay?Math.max(0,unit*(lot.d*.5*Math.sin(tilt)-.56)+6):0;
      const px=(1+projected.x)*w/2;
      let py=(1-projected.y)*h/2-lift;
      if(quay&&lot.id==='variety'&&current.scale<2.35)py+=Math.min(26,unit*1.65);
-     const small=w<=900,top=small?108:70;
-     const visible=px>0&&px<w&&py+lift>top-50&&py<h-41&&(!quay||current.scale<2.35||Math.abs(px-w/2)<w*.39&&py<h*.61);
+     const top=framed&&h<=500?60:w<=900?108:70;
+     const visible=px>0&&px<w&&(framed===lot||py+lift>top-50&&py<h-41&&(!quay||current.scale<2.35||Math.abs(px-w/2)<w*.39&&py<h*.61));
      el.hidden=!visible;if(!visible) continue;
      let x=clamp(px,el.offsetWidth/2+7,w-el.offsetWidth/2-7),y=Math.max(top+el.offsetHeight,py);
      for(const b of taken)if(Math.abs(x-b.x)<(b.width+el.offsetWidth)/2+5&&Math.abs(y-b.y)<39)y=b.y+41;
@@ -163,7 +188,9 @@ export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{}){
    if(!drag&&pick&&pick===targetAt(e))onPick(pick,e.pointerType==='mouse'?'click':'tap');
  },opt);
  canvas.addEventListener('pointercancel',e=>pointers.delete(e.pointerId),opt);
- canvas.addEventListener('pointerleave',()=>{prevHover='';if(quay)onPick('','hover')},opt);
+ // React starts the label's onPointerEnter timer as pointerout bubbles to the root.
+ // Clear the canvas hover here, before that handoff. Native pointerleave fires too late.
+ canvas.addEventListener('pointerout',()=>{prevHover='';if(quay)onPick('','hover')},opt);
  canvas.addEventListener('contextmenu',e=>e.preventDefault(),opt);
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0012))},{...opt,passive:false});
  window.addEventListener('keydown',e=>{
@@ -173,6 +200,7 @@ export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{}){
  },opt);
  project();raf=requestAnimationFrame(tick);
  return {
+  frame,unframe,
   zoom,rotate(dir){onDismiss();goal.a+=dir*Math.PI/6},
   aerial(){onDismiss();overview=!overview;goal.tilt=overview?1.42:.82;goal.scale=overview?.88:1},
   home(){onDismiss();overview=false;Object.assign(goal,{x:0,z:-3.8,a:-.13,scale:1,tilt:.82})},

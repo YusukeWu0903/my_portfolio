@@ -1,0 +1,56 @@
+.dialog {
+  --height: var(--visible-height, 100dvh);
+  --gap: min(8dvh, var(--edge) * 4, var(--height) * .08);
+  position: fixed;
+  inset: calc(var(--visible-top, 0px) + var(--gap)) 0 auto;
+  width: min(458px, 100% - var(--edge) * 2);
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--cream);
+  color: var(--green);
+  box-shadow: 0 12px 44px #082e2759;
+}
+.dialog::backdrop { background: #062d27a6 }
+.sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: min(608px, var(--height) - var(--gap) * 2 - env(safe-area-inset-bottom));
+  padding: 4px 14px 12px;
+}
+.header,.field,.results button { display: flex; align-items: center }
+.header { gap: 10px; padding: 0 0 0 4px; flex: none; min-height: 50px }
+.header h2 { font-size: 20px; font-weight: 800 }
+.header span { color: #4a665b; font-size: 13px; font-variant-numeric: tabular-nums }
+.header button,.field button { display: grid; place-items: center; border-radius: 50%; width: 44px; height: 44px; flex: none }
+.header button { margin-left: auto; margin-right: -6px }
+.field { flex: none; padding: 0 4px 0 12px; color: #3e6057; border: 1px solid #9cac9f; border-radius: 14px; background: white }
+.field:focus-within { outline: 2px solid #13735f; outline-offset: 0 }
+.field input { min-width: 0; flex: 1; height: 46px; padding: 0 10px; font-size: 16px; font-weight: 500; outline: none; color: var(--green); user-select: text }
+.field input::placeholder { color: #61746c }
+.field input::-webkit-search-cancel-button { display: none }
+.field button { font-size: 13px; color: #0e634f; text-decoration: underline; text-underline-offset: 3px }
+.results,.empty { margin-top: 9px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin }
+.results li + li { border-top: 1px solid #173b3321 }
+.results button { width: 100%; min-height: 65px; padding: 9px 7px; border-radius: 12px; gap: 12px; text-align: left; line-height: 1.4; font-size: 15px; overflow-wrap: anywhere; outline-offset: -3px }
+.results button > svg { margin-left: auto; flex: none; color: #57756c }
+.results img,.icon { width: 36px; height: 36px; border-radius: 10px; flex: none }
+.icon { display: grid; place-items: center; background: #fbe6d9; color: #984223 }
+.results small { display: block; color: #13735f; font-size: 12px; margin-top: 3px }
+.results [data-category="games"] small { color: #984223 }
+.results [data-category="gallery"] small { color: #744590 }
+.results [data-category="casino"] small { color: #865415 }
+.empty { text-align: center; padding: 24px 4px; line-height: 1.65 }
+.empty p { margin-top: 4px; color: #476558; font-weight: 500 }
+.sheet button:active { background: #ffdfa2 }
+@media (hover: hover) { .sheet button:hover { background: #ffdfa2 } }
+@media (max-width: 640px), (max-height: 500px) {
+  .dialog { --gap: max(8px, env(safe-area-inset-top)) }
+  .sheet { padding: 2px 12px 8px }
+  .header { min-height: 46px }
+  .header h2 { font-size: 18px }
+  .results button { gap: 9px; font-size: 14px; min-height: 60px; padding: 8px 5px }
+}
