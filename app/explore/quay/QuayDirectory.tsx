@@ -6,7 +6,7 @@ import { LocateFixed, Map, X } from 'lucide-react';
 import { projects } from '../../data/projects';
 import { varietyGames } from '../../data/variety';
 import { casinoGames, galleryFloors } from '../park/lots';
-import { venues } from './venues';
+import { directoryTitle, venues } from './venues';
 import styles from './directory.module.css';
 
 type Props = {
@@ -33,7 +33,7 @@ export default function QuayDirectory({ current, onSelect, onHome, onClose }: Pr
     onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
     <div className={styles.paper}>
       <header>
-        <h2 id="quay-directory-title"><Map aria-hidden="true"/>{new Intl.NumberFormat("zh-TW-u-nu-hanidec").format(venues.length)}館索引</h2>
+        <h2 id="quay-directory-title"><Map aria-hidden="true"/>{directoryTitle}</h2>
         <button type="button" onClick={onHome}><LocateFixed aria-hidden="true"/>回到中央</button>
         <button type="button" aria-label="關閉索引" onClick={onClose}><X/></button>
       </header>

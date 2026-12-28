@@ -15,7 +15,7 @@ import QuayTour from '../quay/QuayTour';
 import QuayPostcard from '../quay/QuayPostcard';
 import QuayDirectory from '../quay/QuayDirectory';
 import QuaySearch from '../quay/QuaySearch';
-import {venues} from '../quay/venues';
+import {directoryTitle,venues} from '../quay/venues';
 import {useQuayAudio} from '../quay/useQuayAudio';
 import css from './garden.module.css';
 
@@ -222,9 +222,13 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
    {quay&&<QuayTour stop={stop} onFocus={id=>{clear();setStop(id);setTour('off');const el=layer.current?.querySelector<HTMLElement>('[data-lot="'+id+'"]');if(el)cam.current?.focus(Number(el.dataset.x),Number(el.dataset.z),3.4)}}/>}
    <div className={css.brand}><strong>Y.</strong> YUSUKE<span> / PORTFOLIO</span></div>
    <nav className={css.districts} aria-label="街區定位">
-    {quay&&<button className={css.indexButton} aria-haspopup="dialog" title="場館索引" onClick={e=>{
+    {quay&&<button className={css.indexButton} aria-haspopup="dialog" title={directoryTitle} onClick={e=>{
       cancelHover();trigger.current=e.currentTarget;e.currentTarget.focus({preventScroll:true});setDirectory(true);
-    }}><LayoutGrid aria-hidden="true"/>全區</button>}
+    }}>
+      <LayoutGrid aria-hidden="true"/>
+      <span className={css.indexTitle}>{directoryTitle}</span>
+      <span className={css.compactTitle}>全區</span>
+    </button>}
     {(quay?quayDistricts:refined?refinedDistricts:districts).map(([name,x,z])=>
      <button key={name} className={quay&&name==='全區'?css.overview:undefined} onClick={()=>locate(name,x,z)}>{name}</button>)}
    </nav>

@@ -46,18 +46,22 @@
 .actions a:last-child,.floors button[aria-pressed=true]{background:var(--green);color:white}
 .row{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid #dddfcf}
 .card input{width:82%;padding:10px 4px;background:transparent}
-.indexButton { display: none }
+.districts .indexButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+  background: #ffdfa2;
+}
+.indexButton svg { width: 15px; height: 15px }
+.compactTitle { display: none }
 .app .labels button:focus-visible { outline: 3px solid #f99d34; outline-offset: 3px }
+@media (hover: hover) {
+ .districts .indexButton:hover { background: var(--cream) }
+}
 @media (max-width: 900px), (pointer: coarse) {
- .overview { display: none }
- .districts .indexButton {
-   display: inline-flex;
-   align-items: center;
-   gap: 5px;
-   color: var(--green);
-   background: #ffdfa2;
- }
- .indexButton svg { width: 15px; height: 15px }
+ .overview, .indexTitle { display: none }
+ .compactTitle { display: inline }
 }
 @media (max-width: 900px) and (orientation: portrait), (max-width: 640px) {
  .app[data-quay=true]:has(aside[data-kind]) :is(.tour,.controls,nav[aria-label="逐館近看"]) { visibility: hidden }
@@ -85,7 +89,7 @@
 .audioError { position: absolute; z-index: 6; top: 72px; right: var(--edge); max-width: calc(100% - 24px); background: var(--cream); padding: 12px 16px; box-shadow: var(--shade); border-radius: 14px }
 @keyframes loadSound { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: no-preference) { .loadingAudio { animation: loadSound 1s linear infinite } }
-@media (min-width: 901px) and (max-width: 968px) { .app[data-quay=true] .brand span {display:none} }
+@media (min-width: 901px) and (max-width: 1030px) { .app[data-quay=true] .brand span {display:none} }
 @media (max-width: 900px) and (min-height: 501px) { .app[data-quay=true] .tools { top:10px } }
 @media (max-height: 500px) {
  .app[data-quay=true] .tools { z-index: 2 }

@@ -10,3 +10,5 @@ export const venues = [
   ['miffy', '角色立繪館', '角色立繪館', 'gallery'],
   ['borrowed-dawn', '借來的明天', '遊戲開發', 'games'],
 ] as const;
+
+export const directoryTitle = new Intl.NumberFormat('zh-TW-u-nu-hanidec').format(venues.length) + '館索引';
