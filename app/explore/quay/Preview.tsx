@@ -4,7 +4,8 @@ import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Pause, Play} from 'lucide-react';
 import css from './postcard.module.css';
 
-const clips = new Set(['hex-grid','miffy','mimi','eris','variety','visual-novel','borrowed-dawn','fruit-slot','print-ledger']);
+const names:Record<string,string>={'hex-grid':'邊境集結','hex-rain':'雨夜商店街',casino:'娛樂城精華'};
+const clips = new Set(['hex-grid','miffy','mimi','eris','variety','visual-novel','borrowed-dawn','fruit-slot','print-ledger','hex-rain','casino']);
 
 export function Preview({id,active,covered,children}:{id:string;active:boolean;covered:boolean;children:ReactNode}) {
   if(!active||!clips.has(id))return children;
@@ -58,10 +59,10 @@ function Playback({id,covered,children}:{id:string;covered:boolean;children:Reac
     {children}
     <video ref={video} muted loop playsInline preload="none" aria-hidden="true"
       data-visible={loaded} onPlaying={()=>{ready(true);play(true)}} onPause={()=>play(false)} onError={()=>fail(true)}/>
-    <button className={css.movie} aria-label={playing?'暫停動態預覽':'播放動態預覽'}
+    <button className={css.movie} aria-label={(playing?'暫停':'播放')+(names[id]??'動態預覽')}
       onClick={()=>choose(!playing)}>
       {playing?<Pause size={14} fill="currentColor"/>:<Play size={14} fill="currentColor"/>}
-      {playing?'暫停':'播放'}預覽
+      <span>{playing?'暫停':'播放'}預覽</span>
     </button>
   </div>
 }

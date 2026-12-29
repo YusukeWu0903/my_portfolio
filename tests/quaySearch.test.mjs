@@ -63,3 +63,9 @@ test('the enhanced index matches intent without altering the legacy search', () 
     assert.deepEqual(found.slice(0,ids(key).length),ids(key));
   }
 });
+
+test('both campaigns and the anime style lead to the same venue', () => {
+  for(const key of ['王道動漫風','雨夜商店街','邊境集結','都市獵妖']) {
+    assert.deepEqual(matches(key), ['hex-grid']);
+  }
+});

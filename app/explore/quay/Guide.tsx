@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import {useLayoutEffect, useRef, useState} from 'react';
 import {ArrowUpRight, BookOpen, Check, ChevronRight, CodeXml, Compass, ExternalLink, LocateFixed, Map, Star, X} from 'lucide-react';
+import {battlefields} from '../../data/battlefields';
 import {creator} from '../../data/creator';
 import {projects} from '../../data/projects';
 import {varietyGames} from '../../data/variety';
@@ -18,6 +19,7 @@ type Tab = typeof tabs[number][0];
 export type Section = Tab | 'profile';
 
 const works = projects.filter(p=>venues.some(([id])=>parkSiteId(p.id)===id));
+const hex = works.find(p=>p.id==='hex-grid');
 const skills = [
   ['遊戲開發','Unity 6 · C# · Godot 4 · GDScript','games'],
   ['程式工具','Python · Streamlit · Next.js · SQLite','tools'],
@@ -105,8 +107,17 @@ export default function Guide({section,current,seen,onSelect,onHome,onClose}:Pro
           return <li key={id} data-kind={kind}>
             <button aria-label={title} aria-current={(page==='all'?parkSiteId(current)===site:current===id)?'location':undefined} onClick={()=>onSelect(id,page!=='all')}>
               <span className={css.thumb}>
-                {image&&<Image src={image} alt="" fill sizes="(max-width: 557px) 45vw, 280px"/>}
-                {note&&<small>{note}</small>}
+                {site==='hex-grid' && hex ? <>
+                  <span className={css.twins}>
+                    {battlefields(hex).map(field=><span key={field.id}>
+                      <Image src={field.image} alt={field.name} fill sizes="145px"/>
+                    </span>)}
+                  </span>
+                  <small>雙戰場</small>
+                </>:<>
+                  {image&&<Image src={image} alt="" fill sizes="(max-width: 557px) 45vw, 280px"/>}
+                  {note&&<small>{note}</small>}
+                </>}
               </span>
               <span className={css.label}>
                 {page==='all'?<b>{String(i+1).padStart(2,'0')}</b>:page==='featured'&&<Star size={15} fill="currentColor"/>}

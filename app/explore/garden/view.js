@@ -84,7 +84,7 @@ export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{},enhance
    const lot=lots.find(l=>l.id===id);
    if(!lot||w>900||!quay)return unframe();
    framed=lot;
-   const side=overlay.tagName==='ASIDE'&&w>=558&&(h<=500||(w>640&&w>h));
+   const side=(overlay.tagName==='ASIDE'||(enhanced&&overlay.tagName==='NAV'))&&w>=558&&(h<=500||(w>640&&w>h));
    const space=side?w-overlay.offsetWidth-12:w;
    const cx=side?(overlay.dataset.left==='true'?w-space/2:space/2):w/2;
    const top=h<=500?62:116;

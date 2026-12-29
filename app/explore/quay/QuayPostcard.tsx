@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Expand, GalleryVerticalEnd, MapPin, Pause, Play, Star, X } from 'lucide-react';
 import { projectAction, type PortfolioProject } from '../../data/projects';
+import { battlefields } from '../../data/battlefields';
 import { varietyGames } from '../../data/variety';
 import { galleryFloors, galleryId } from '../park/lots';
 import {Preview} from './Preview';
@@ -56,6 +57,7 @@ export default function QuayPostcard({ enhanced=false, covered=false, site, proj
   const contents = useRef<HTMLDivElement>(null);
   const number = venues.findIndex(([id]) => id === site);
   const venue = venues[number];
+  const paired = enhanced && project?.id === 'hex-grid';
   const gallery = site === galleryId;
   const dawn = site === 'borrowed-dawn';
   const heading = project?.title ?? '綜藝攝影棚';
@@ -67,7 +69,7 @@ export default function QuayPostcard({ enhanced=false, covered=false, site, proj
   }, [hold]);
 
   if (!venue) return null;
-  return <aside aria-label="作品明信片" className={styles.card} data-left={left} data-kind={venue[3]} data-dawn={dawn || undefined}
+  return <aside aria-label="作品明信片" className={styles.card} data-left={left} data-kind={venue[3]} data-dawn={dawn || undefined} data-paired={paired || undefined}
     onPointerOver={e => {
       if (e.pointerType === 'mouse') hold('postcard-pointer', !(e.target as Element).closest('[data-tour-toggle]'));
     }}
@@ -88,7 +90,19 @@ export default function QuayPostcard({ enhanced=false, covered=false, site, proj
       <button type="button" className={styles.close} aria-label="關閉" onClick={close}><X/></button>
     </header>
     <div ref={contents} className={styles.scroll} key={site}>
-      <Preview id={project?.id??site} active={enhanced} covered={covered}>
+      {paired ? <div className={styles.fields} role="group" aria-label="選擇戰場直接試玩">
+        {battlefields(project).map(field =>
+          <Preview key={field.id} active covered={covered} id={field.id==='frontier'?'hex-grid':'hex-rain'}>
+            <a href={'/open/hex-grid?field='+field.id} target="_blank" rel="noopener noreferrer"
+              aria-label={'試玩'+field.name}>
+              <span className={styles.scene}>
+                <Image src={field.image} alt={field.alt} fill sizes="230px"/>
+              </span>
+              <strong>{field.name}<ArrowUpRight aria-hidden/></strong>
+            </a>
+          </Preview>
+        )}
+      </div> : <Preview id={project?.id??site} active={enhanced} covered={covered}>
       {dawn && project?.caseStudy ? <Link className={styles.photo} href={project.caseStudy} aria-label="閱讀借來的明天作品介紹與開發手記">
         <Image key={project.id} fill sizes="(max-width: 500px) 96vw, 450px" src={project.image} alt={project.imageAlt}
           loading="eager" onLoad={e => { e.currentTarget.dataset.ready = 'true'; }}
@@ -104,7 +118,7 @@ export default function QuayPostcard({ enhanced=false, covered=false, site, proj
         {varietyGames.map(game => <Image key={game.id} src={game.image} width={160} height={90}
           alt={game.title} sizes="150px"/>)}
       </Link>}
-      </Preview>
+      </Preview>}
       {gallery && <nav data-floors="" aria-label="角色館樓層" className={styles.floors}>
         {galleryFloors.map((f, i) => <button type="button" key={f.id}
           aria-pressed={project?.id === f.id} onClick={() => {
@@ -131,9 +145,9 @@ export default function QuayPostcard({ enhanced=false, covered=false, site, proj
       {project.casino && <button type="button" onClick={openHall}>全部遊戲</button>}
       {project.caseStudy && <Link href={project.caseStudy}>專案介紹</Link>}
       {!project.caseStudy && !project.casino && <Postmark/>}
-      <a href={'/open/'+project.id} target="_blank" rel="noopener noreferrer">{projectAction(project)} <ArrowUpRight/></a>
+      <a href={'/open/'+project.id} target="_blank" rel="noopener noreferrer">{paired?'戰場介紹與下載':projectAction(project)} <ArrowUpRight/></a>
     </footer>}
-    {!dawn && project && <dialog ref={photo} className={styles.lightbox} aria-label={heading+'大圖'}
+    {!paired && !dawn && project && <dialog ref={photo} className={styles.lightbox} aria-label={heading+'大圖'}
       onKeyDown={e => e.stopPropagation()} onClose={() => hold('postcard-photo', false)}
       onClick={e => { if (e.target === e.currentTarget) photo.current?.close(); }}>
       <div className={styles.enlarged}><Image src={project.image} unoptimized alt={project.imageAlt} fill/></div>

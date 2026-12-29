@@ -112,3 +112,7 @@
  .grid[data-page=featured] .thumb{height:clamp(55px,44dvh - 62px,100px)}
  .note{display:none}
 }
+
+.twins{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#fffcef}
+.twins>span{position:relative}
+.twins>span:nth-child(2) img{object-position:35% center}

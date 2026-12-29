@@ -14,6 +14,7 @@ import {useIdleProjectPreview} from '../../useIdleProjectPreview';
 import Guide, {type Section} from '../quay/Guide';
 import {useExploration} from '../quay/useExploration';
 import QuayTour from '../quay/QuayTour';
+import {Preview} from '../quay/Preview';
 import QuayPostcard from '../quay/QuayPostcard';
 import QuayDirectory from '../quay/QuayDirectory';
 import QuaySearch from '../quay/QuaySearch';
@@ -264,10 +265,25 @@ export default function Garden({refined=false,quay=false,enhanced=false}:{refine
    </div>
    {!(quay&&choice&&tour!=='off')&&<button className={css.tour} onClick={toggleTour}>{tour==='running'?<Pause/>:<Play/>}{tour==='running'?'暫停導覽':tour==='paused'?'繼續導覽':'自動導覽'}</button>}
    {status&&<div role="status" className={css.message}>{status} <LayoutLink href="/explore/park">河畔公園</LayoutLink></div>}
-   {panel==='games'&&<nav className={css.games} aria-label="遊戲捷徑">
+   {panel==='games'&&<nav className={enhanced?css.arcade:css.games} aria-label="遊戲捷徑"
+     data-left={enhanced||undefined} onPointerEnter={cancelHover}>
+    {enhanced&&<>
+      <header>
+        <strong>河畔娛樂城</strong><span>{casinoGames.length} 款</span>
+        <button onClick={enterHall}>遊戲大廳 <ArrowUpRight size={16}/></button>
+        <button aria-label="收起捷徑" onClick={closePreview}><X/></button>
+      </header>
+      <div className={css.highlight}>
+        <Preview active covered={directory} id="casino">
+          <div className={css.poster}>
+            <Image src={casinoGames[0].image} alt="河畔娛樂城精華，復古水果盤、骨牌對戰、墨西哥賓果和天空衝刺" fill sizes="390px"/>
+          </div>
+        </Preview>
+      </div>
+    </>}
     {casinoGames.map(g=><a key={g.id} href={'/open/'+g.id} target="_blank" rel="noopener noreferrer" title={g.casino.name}>
       <Image src={shortcutIcon(g)} alt={g.casino.name} width={48} height={48}/></a>)}
-    <button onClick={enterHall}>遊戲大廳 ↗</button><button aria-label="收起捷徑" onClick={closePreview}><X/></button>
+    {!enhanced&&<><button onClick={enterHall}>遊戲大廳 ↗</button><button aria-label="收起捷徑" onClick={closePreview}><X/></button></>}
    </nav>}
    {panel==='hall'&&<CasinoHall onExit={exitHall}/>}
    {discovery.hint&&<div className={css.exploreTip} role="status">左右拖曳探索街區</div>}
