@@ -7,10 +7,13 @@ import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Expand, GalleryVer
 import { projectAction, type PortfolioProject } from '../../data/projects';
 import { varietyGames } from '../../data/variety';
 import { galleryFloors, galleryId } from '../park/lots';
+import {Preview} from './Preview';
 import { venues } from './venues';
 import styles from './postcard.module.css';
 
 type Props = {
+  enhanced?: boolean;
+  covered?: boolean;
   site: string;
   project?: PortfolioProject;
   left: boolean;
@@ -48,7 +51,7 @@ function Postmark() {
   </svg>;
 }
 
-export default function QuayPostcard({ site, project, left, close, changeFloor, openHall, hold, tour, toggleTour, visit }: Props) {
+export default function QuayPostcard({ enhanced=false, covered=false, site, project, left, close, changeFloor, openHall, hold, tour, toggleTour, visit }: Props) {
   const photo = useRef<HTMLDialogElement>(null);
   const contents = useRef<HTMLDivElement>(null);
   const number = venues.findIndex(([id]) => id === site);
@@ -85,6 +88,7 @@ export default function QuayPostcard({ site, project, left, close, changeFloor, 
       <button type="button" className={styles.close} aria-label="關閉" onClick={close}><X/></button>
     </header>
     <div ref={contents} className={styles.scroll} key={site}>
+      <Preview id={project?.id??site} active={enhanced} covered={covered}>
       {dawn && project?.caseStudy ? <Link className={styles.photo} href={project.caseStudy} aria-label="閱讀借來的明天作品介紹與開發手記">
         <Image key={project.id} fill sizes="(max-width: 500px) 96vw, 450px" src={project.image} alt={project.imageAlt}
           loading="eager" onLoad={e => { e.currentTarget.dataset.ready = 'true'; }}
@@ -100,6 +104,7 @@ export default function QuayPostcard({ site, project, left, close, changeFloor, 
         {varietyGames.map(game => <Image key={game.id} src={game.image} width={160} height={90}
           alt={game.title} sizes="150px"/>)}
       </Link>}
+      </Preview>
       {gallery && <nav data-floors="" aria-label="角色館樓層" className={styles.floors}>
         {galleryFloors.map((f, i) => <button type="button" key={f.id}
           aria-pressed={project?.id === f.id} onClick={() => {

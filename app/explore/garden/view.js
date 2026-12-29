@@ -4,7 +4,7 @@ import {pedestrian,cat,rabbit} from '../park/sprites';
 import {route} from '../park/motion';
 
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
-export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{}){
+export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{},enhanced=false){
  const quay=art?.district;
  const renderer=new T.WebGLRenderer({canvas,antialias:!quay,alpha:false,powerPreference:'high-performance'});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
@@ -59,7 +59,10 @@ export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{}){
  }));post.add(quad);
  let w=1,h=1,unit=1,raf=0,prev=0,t=0,dirty=true,overview=false;
  const labels=[...layer.querySelectorAll('button[data-lot]')].map(el=>({el,lot:lots.find(l=>l.id===el.dataset.lot)}));
- const initial=quay?(canvas.clientWidth<720?{x:3,z:-4.4,a:-.28,scale:1.28,tilt:.69}:null):art?{x:3,z:-5.7,a:-.32,scale:canvas.clientWidth<720?1.43:2.04,tilt:.63}:null;
+ const overviewPose=()=>enhanced&&canvas.clientWidth<720&&canvas.clientHeight>500
+   ? {x:0,z:-4.4,a:-.22,scale:.83,tilt:.69}
+   : {x:0,z:-3.8,a:-.13,scale:1,tilt:.82};
+ const initial=enhanced?overviewPose():quay?(canvas.clientWidth<720?{x:3,z:-4.4,a:-.28,scale:1.28,tilt:.69}:null):art?{x:3,z:-5.7,a:-.32,scale:canvas.clientWidth<720?1.43:2.04,tilt:.63}:null;
  const current=initial?{...initial}:{x:0,z:-3.8,a:-.13,scale:1,tilt:.82},goal={...current};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function resize(){
@@ -164,15 +167,19 @@ export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{}){
    current.x=goal.x;current.z=goal.z;dirty=true;
  }
  const distance=()=>{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
- canvas.addEventListener('pointerdown',e=>{
-    canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    drag=pointers.size>1;pick=targetAt(e);if(drag)gap=distance();
-    if(!pick||drag)onDismiss()
- },opt);
- canvas.addEventListener('pointermove',e=>{
+ function pointerDown(e){
+    const fromLabel=e.currentTarget===layer;
+    if(fromLabel&&e.pointerType==='mouse')return;
+    const capture=fromLabel?e.target.closest('[data-lot]'):canvas;
+    if(!capture)return;
+    capture.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    drag=pointers.size>1;pick=fromLabel?'':targetAt(e);if(drag)gap=distance();
+    if((!fromLabel&&!pick)||drag)onDismiss()
+ }
+ function pointerMove(e){
    const p=pointers.get(e.pointerId);
    if(!p){
-     if(e.pointerType!=='mouse')return;
+     if(e.currentTarget===layer||e.pointerType!=='mouse')return;
      const id=targetAt(e);canvas.style.cursor=id?'pointer':'grab';
      if(id!==prevHover){prevHover=id;if(id||quay)onPick(id,'hover')}
      return;
@@ -182,12 +189,24 @@ export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{}){
    if(pointers.size===2){const next=distance();zoom(next/Math.max(1,gap));gap=next}
    else if(e.shiftKey||e.buttons===2)goal.a+=dx*.008;
    else pan(dx,dy);
- },opt);
- canvas.addEventListener('pointerup',e=>{
+ }
+ function pointerUp(e){
    if(!pointers.delete(e.pointerId))return;
    if(!drag&&pick&&pick===targetAt(e))onPick(pick,e.pointerType==='mouse'?'click':'tap');
+ }
+ // Let a touch start over a marker. A stationary tap still uses the native button.
+ for(const surface of enhanced?[canvas,layer]:[canvas]){
+   surface.addEventListener('pointerdown',pointerDown,opt);
+   surface.addEventListener('pointermove',pointerMove,opt);
+   surface.addEventListener('pointerup',pointerUp,opt);
+   surface.addEventListener('pointercancel',e=>pointers.delete(e.pointerId),opt);
+ }
+ if(enhanced)layer.addEventListener('click',e=>{
+   if(drag&&e.detail&&e.pointerType!=='mouse'){
+     e.preventDefault();
+     e.stopPropagation();
+   }
  },opt);
- canvas.addEventListener('pointercancel',e=>pointers.delete(e.pointerId),opt);
  // React starts the label's onPointerEnter timer as pointerout bubbles to the root.
  // Clear the canvas hover here, before that handoff. Native pointerleave fires too late.
  canvas.addEventListener('pointerout',()=>{prevHover='';if(quay)onPick('','hover')},opt);
@@ -203,7 +222,7 @@ export function start(canvas,layer,onPick,onDismiss,art,onArrival=()=>{}){
   frame,unframe,
   zoom,rotate(dir){onDismiss();goal.a+=dir*Math.PI/6},
   aerial(){onDismiss();overview=!overview;goal.tilt=overview?1.42:.82;goal.scale=overview?.88:1},
-  home(){onDismiss();overview=false;Object.assign(goal,{x:0,z:-3.8,a:-.13,scale:1,tilt:.82})},
+  home(){onDismiss();overview=false;Object.assign(goal,overviewPose())},
   focusFortress(x,z){
    // Keep the whole gate above the bottom sheet or beside its desktop counterpart.
    const bottom=(w<=640 || (w<=900 && w<h)) && !(w>=558 && h<=500);

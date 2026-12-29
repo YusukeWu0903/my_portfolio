@@ -11,6 +11,8 @@ import {creator} from '../../data/creator';
 import {casinoGames,casinoId,galleryFloors,galleryId,parkSiteId,shortcutIcon} from '../park/lots';
 import CasinoHall from '../park/CasinoHall';
 import {useIdleProjectPreview} from '../../useIdleProjectPreview';
+import Guide, {type Section} from '../quay/Guide';
+import {useExploration} from '../quay/useExploration';
 import QuayTour from '../quay/QuayTour';
 import QuayPostcard from '../quay/QuayPostcard';
 import QuayDirectory from '../quay/QuayDirectory';
@@ -34,11 +36,12 @@ const quayDistricts:typeof districts=[['全區',0,0],['工具園區',-25,-19],['
 const refinedDistricts:typeof districts=[['中央公園',-6,2],['運河',6,-2],['小劇場',17,-12],['全區',0,0]];
 type Camera=ReturnType<typeof import('./view').start>;
 
-export default function Garden({refined=false,quay=false}:{refined?:boolean,quay?:boolean}){
+export default function Garden({refined=false,quay=false,enhanced=false}:{refined?:boolean,quay?:boolean,enhanced?:boolean}){
  const canvas=useRef<HTMLCanvasElement>(null),layer=useRef<HTMLDivElement>(null),cam=useRef<Camera|null>(null);
  const [status,ready]=useState('正在走進中央公園…');
  const [choice,select]=useState(''),[panel,setPanel]=useState(''),[q,query]=useState('');
  const [stop,setStop]=useState('');
+ const [section,setSection]=useState<Section>('all');
  const [directory,setDirectory]=useState(false);
  const [tour,setTour]=useState<'off'|'running'|'paused'>('off'),[pinned,pin]=useState(false);
  const trigger=useRef<HTMLElement|null>(null);
@@ -48,6 +51,7 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
  const arrival=useEffectEvent(()=>play('bell'));
  const project=list.find(p=>p.id===choice);
  const site=parkSiteId(choice);
+ const discovery=useExploration(enhanced, panel==='games'||panel==='hall'?casinoId:site, !!choice||!!panel||directory||tour!=='off'||!!status);
  const hoverTimer=useRef<ReturnType<typeof setTimeout> | null>(null);
  function cancelHover(){
    if(hoverTimer.current!==null)clearTimeout(hoverTimer.current);
@@ -198,12 +202,18 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
        const el=layer.current!.querySelector<HTMLElement>('[data-lot="'+lot.id+'"]')!;
        el.dataset.x=String(lot.x);el.dataset.z=String(lot.z)
      }
-     cam.current=start(canvas.current!,layer.current!,handlePick,dismiss,art,arrival);ready('');openRequestedVenue();
+     cam.current=start(canvas.current!,layer.current!,handlePick,dismiss,art,arrival,enhanced);ready('');openRequestedVenue();
    }).catch(err=>{console.error(err);if(active)ready('無法啟動 3D 地圖，請開啟硬體加速或返回原版')});
    return ()=>{active=false;cam.current?.dispose();cam.current=null}
- },[refined,quay]);
+ },[refined,quay,enhanced]);
+ function showGuide(source:HTMLButtonElement, page:Section){
+   cancelHover();
+   trigger.current=source;
+   source.focus({preventScroll:true});
+   setSection(page);setDirectory(true);
+ }
  function open(next:string){clear();query('');setPanel(panel===next?'':next)}
- return <main className={css.app} data-quay={quay} onPointerDownCapture={recordActivity} onWheelCapture={recordActivity} onKeyDown={e=>{if(e.key==='Escape'&&panel!=='hall')closePreview()}}
+ return <main className={css.app} data-quay={quay} data-enhanced={enhanced} onPointerDownCapture={()=>{recordActivity();discovery.dismissHint()}} onWheelCapture={recordActivity} onKeyDown={e=>{if(e.key==='Escape'&&panel!=='hall')closePreview()}}
    onClickCapture={e=>{
      if(!quay||!audible||!(e.target instanceof Element))return;
      const control=e.target.closest('button,a');
@@ -220,14 +230,16 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
     </button>)}
    </div>
    {quay&&<QuayTour stop={stop} onFocus={id=>{clear();setStop(id);setTour('off');const el=layer.current?.querySelector<HTMLElement>('[data-lot="'+id+'"]');if(el)cam.current?.focus(Number(el.dataset.x),Number(el.dataset.z),3.4)}}/>}
-   <div className={css.brand}><strong>Y.</strong> YUSUKE<span> / PORTFOLIO</span></div>
+   {enhanced?<button className={css.brand} aria-label="關於 YUSUKE" aria-haspopup="dialog" onClick={e=>showGuide(e.currentTarget,'profile')}>
+     <strong>Y.</strong>
+     <span className={css.identity}>YUSUKE<small>遊戲開發・AI 工具・互動美術</small></span>
+     <span className={css.drop} aria-hidden="true">⌄</span>
+   </button>:<div className={css.brand}><strong>Y.</strong> YUSUKE<span> / PORTFOLIO</span></div>}
    <nav className={css.districts} aria-label="街區定位">
-    {quay&&<button className={css.indexButton} aria-haspopup="dialog" title={directoryTitle} onClick={e=>{
-      cancelHover();trigger.current=e.currentTarget;e.currentTarget.focus({preventScroll:true});setDirectory(true);
-    }}>
+    {quay&&<button className={css.indexButton} aria-haspopup="dialog" title={directoryTitle} onClick={e=>showGuide(e.currentTarget,'all')}>
       <LayoutGrid aria-hidden="true"/>
       <span className={css.indexTitle}>{directoryTitle}</span>
-      <span className={css.compactTitle}>全區</span>
+      <span className={css.compactTitle}>{enhanced?'索引':'全區'}</span>
     </button>}
     {(quay?quayDistricts:refined?refinedDistricts:districts).map(([name,x,z])=>
      <button key={name} className={quay&&name==='全區'?css.overview:undefined} onClick={()=>locate(name,x,z)}>{name}</button>)}
@@ -258,10 +270,14 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
     <button onClick={enterHall}>遊戲大廳 ↗</button><button aria-label="收起捷徑" onClick={closePreview}><X/></button>
    </nav>}
    {panel==='hall'&&<CasinoHall onExit={exitHall}/>}
-   {quay&&directory&&<QuayDirectory current={site||stop} onSelect={id=>{visit(id);focusPostcard()}}
+   {discovery.hint&&<div className={css.exploreTip} role="status">左右拖曳探索街區</div>}
+   {enhanced&&directory&&<Guide section={section} current={choice||stop} seen={discovery.seen}
+      onSelect={(id,individual)=>{visit(id,individual);focusPostcard()}}
+      onClose={()=>setDirectory(false)} onHome={()=>locate('全區',0,0)}/>}
+   {quay&&!enhanced&&directory&&<QuayDirectory current={site||stop} onSelect={id=>{visit(id);focusPostcard()}}
      onClose={()=>setDirectory(false)} onHome={()=>locate('全區',0,0)}/>}
-   {quay&&panel==='find'?<QuaySearch onClose={clear} onSelect={id=>{visit(id,true);focusPostcard()}}/>:
-    quay&&choice?<QuayPostcard site={site} project={project} left={cardLeft} close={closePreview} hold={hold}
+   {quay&&panel==='find'?<QuaySearch enhanced={enhanced} onClose={clear} onSelect={id=>{visit(id,true);focusPostcard()}}/>:
+    quay&&choice?<QuayPostcard enhanced={enhanced} covered={directory} site={site} project={project} left={cardLeft} close={closePreview} hold={hold}
      visit={visit} tour={tour} toggleTour={toggleTour}
      changeFloor={id=>{if(choice!==id)play('flip');select(id);pin(true);if(tour==='running')setTour('paused')}} openHall={enterHall}/>:
     (choice||panel==='find'||panel==='menu')&&<aside data-left={['visual-novel','hex-grid','variety'].includes(choice)} className={css.card} onPointerEnter={()=>pin(true)}>
@@ -270,6 +286,7 @@ export default function Garden({refined=false,quay=false}:{refined?:boolean,quay
      {studioKeywords.includes(q.trim().toLowerCase())&&<button className={css.row} onClick={()=>{setPanel('');pin(true);preview('variety',true);focusLot('variety')}}>綜藝攝影棚・明日之星</button>}
      {index.filter(item=>item.keywords.includes(q.trim().toLowerCase())).map(({project:p})=><button className={css.row} key={p.id} onClick={()=>{setPanel('');pin(true);preview(p.id,true);focusLot(p.id)}}>{p.title}</button>)}</>:panel==='menu'?<>
      <h2>切換版型</h2>
+     {quay&&(enhanced?<a href="/explore/quay">河岸九館・原版</a>:<LayoutLink href="/">河岸九館・新版</LayoutLink>)}
      <Link href="/projects/borrowed-dawn">借來的明天・開發手記</Link>
      <Link href="/variety">綜藝攝影棚・週末綜藝</Link>
      {!quay&&<><LayoutLink href="/">河岸九館・首頁</LayoutLink>{refined&&<Link href="/explore/garden">立體街區・原型版</Link>}<Link href="/explore/central">中央公園・插畫版</Link></>}

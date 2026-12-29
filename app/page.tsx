@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function Home() {
-  return <Garden quay refined />;
+  return <Garden quay refined enhanced />;
 }

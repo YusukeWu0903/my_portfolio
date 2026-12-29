@@ -54,3 +54,13 @@
   .header h2 { font-size: 18px }
   .results button { gap: 9px; font-size: 14px; min-height: 60px; padding: 8px 5px }
 }
+
+.suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.suggestions button{flex:none;min-height:34px;border-radius:20px;background:#e6eee2;color:#174d43;font-size:13px;padding:0 10px}
+.suggestions button:first-child,.suggestions button:hover{background:#ffdfa2}
+@media(max-height:500px){.suggestions{flex-wrap:nowrap;overflow-x:auto;flex-shrink:0;scrollbar-width:thin}}
+
+@media(min-height:501px) and (max-width:460px){
+ .suggestions{display:grid;grid-template-columns:repeat(3,1fr)}
+ .suggestions button{padding:0 3px;min-height:36px}
+}

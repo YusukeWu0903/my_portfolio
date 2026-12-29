@@ -10,7 +10,7 @@ const hook = registerHooks({ resolve(id, context, next) {
   return next(context.parentURL?.endsWith('.ts') && id.startsWith('.') && !id.endsWith('.ts')
     ? id + '.ts' : id, context);
 }});
-const { searchQuay } = await import('../app/explore/quay/search.ts');
+const { searchQuay, discover } = await import('../app/explore/quay/search.ts');
 hook.deregister();
 const ids = query => searchQuay(query).map(item => item.id);
 
@@ -44,4 +44,22 @@ test('empty, mistyped and unplaced results stay distinct', () => {
   assert.deepEqual(ids('  '), ids(''));
   assert.equal(ids('').length, new Set(ids('')).size);
   assert.ok(!ids('').includes('water-sort'));
+});
+
+const matches = query => discover(query).map(item=>item.id);
+
+test('the enhanced index matches intent without altering the legacy search', () => {
+  for(const [keyword,id] of Object.entries({'股票':'pivotlens','音效':'material-library','３Ｄ':'hex-grid','小遊戲':'variety','拉霸':'fruit-slot','２Ｆ':'mimi','估價':'print-ledger'})) {
+    assert.ok(matches(keyword).includes(id), keyword);
+  }
+  assert.deepEqual(matches('代表作').sort(), projects.filter(p=>p.featured).map(p=>p.id).sort());
+  assert.deepEqual(ids('代表作'), []);
+  assert.deepEqual(matches('water-sort'), []);
+  assert.deepEqual(matches('倒水'), []);
+  assert.deepEqual(matches('C#'), ids('C#'));
+  for(const key of ['音效','角色館','試玩','代表作','遊戲','']) {
+    const found=matches(key);
+    assert.equal(new Set(found).size,found.length);
+    assert.deepEqual(found.slice(0,ids(key).length),ids(key));
+  }
 });
